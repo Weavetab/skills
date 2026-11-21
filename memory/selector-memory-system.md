@@ -15,7 +15,7 @@ tools:
   - "browser_click"
   - "browser_fill"
   - "browser_pattern_learn"
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 
 # Two-Tier Memory System
@@ -24,7 +24,7 @@ Weavetab operates a two-tier persistent memory system. Understanding both layers
 
 ---
 
-## Tier 1 — Selector Confidence Cache (`~/.weavetab-system/memory/`)
+## Tier 1: Selector Confidence Cache (`~/.weavetab-system/memory/`)
 
 Per-domain JSON files (one per hostname) track individual element selectors and their interaction history.
 
@@ -34,8 +34,8 @@ Every time an element is located and interacted with, Weavetab calculates a conf
 3. **Origin Isolation**: Learned selectors are strictly namespaced to the origin to prevent cross-site contamination.
 
 ### Strike Degradation
-- **Strike 1**: Marked as degraded — falls back to secondary candidates or fuzzy label match.
-- **Strike 2**: Deprecated — immediate fallback to full DOM inspection via `browser_find` or `browser_map`.
+- **Strike 1**: Marked as degraded; falls back to secondary candidates or fuzzy label match.
+- **Strike 2**: Deprecated; immediate fallback to full DOM inspection via `browser_find` or `browser_map`.
 - **Strike 3**: Purged from memory cache to prevent stale lookups.
 
 ### Agent Discipline for Tier 1
@@ -45,15 +45,15 @@ Every time an element is located and interacted with, Weavetab calculates a conf
 
 ---
 
-## Tier 2 — Site Profiles & Workflow Patterns (`~/.weavetab-system/memory/sites/`)
+## Tier 2: Site Profiles & Workflow Patterns (`~/.weavetab-system/memory/sites/`)
 
-One JSON file per origin stores named multi-step workflow patterns, site quirks, and reliability scores. This is the **Intelligent Memory** layer — agents learn entire flows, not just individual selectors.
+One JSON file per origin stores named multi-step workflow patterns, site quirks, and reliability scores. This is the **Intelligent Memory** layer: agents learn entire flows, not just individual selectors.
 
 ### Checking a Site Profile at Session Start
 Always call `browser_pattern_learn` with `action: "get"` when starting an automation session on a site you may have visited before:
 
 ```json
-{ "origin": "https://github.com" }
+{ "action": "get", "origin": "https://github.com" }
 ```
 
 Response tells you:
@@ -65,7 +65,7 @@ Response tells you:
 ### Fast-Path Decision Rule
 | Reliability | Action |
 |---|---|
-| **≥ 0.8** | Use pattern steps directly via `browser_burst` — skip exploratory navigation |
+| **≥ 0.8** | Use pattern steps directly via `browser_burst` and skip exploratory navigation |
 | **0.5 – 0.79** | Attempt pattern but verify success indicator before moving on |
 | **< 0.5 or strikes ≥ 3** | Ignore pattern, re-explore from scratch, then teach via `browser_pattern_learn` |
 
@@ -80,7 +80,7 @@ After successfully completing a multi-step flow:
   "steps": [
     { "tool": "browser_click", "target": ".btn-login" },
     { "tool": "browser_fill", "target": "#login_field", "value": "{{username}}" },
-    { "tool": "browser_fill", "target": "#password", "value": "{{password}}" },
+    { "tool": "browser_type_secret", "target": "#password", "extra": { "envKey": "ACCOUNT_PASSWORD" } },
     { "tool": "browser_click", "target": "[type=submit]" }
   ],
   "success_indicator": "a[aria-label='Homepage']"
@@ -112,7 +112,7 @@ When you discover a cookie banner or rate limit:
 }
 ```
 
-On future visits, the quirk is present in the profile so you can dismiss banners before starting your main workflow — zero wasted agent turns.
+On future visits, the quirk is present in the profile so you can dismiss banners before starting your main workflow with zero wasted agent turns.
 
 ---
 
@@ -123,5 +123,5 @@ On future visits, the quirk is present in the profile so you can dismiss banners
 | Tier 1 selectors | `~/.weavetab-system/memory/<hostname>.json` | Engine (auto) |
 | Tier 2 site profiles | `~/.weavetab-system/memory/sites/<origin>.json` | Engine via `browser_pattern_learn` |
 | Knowledge hints | `~/.weavetab/knowledge/<hostname>.md` | Engine (auto, 20-token notes) |
-| User config | `~/.weavetab/config.json` | Human — never written by agents |
+| User config | `~/.weavetab/config.json` | Human (never written by agents) |
 

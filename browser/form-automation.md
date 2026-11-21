@@ -11,7 +11,7 @@ triggers:
 tools:
   - "browser_fill"
   - "browser_select"
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 
 # Form Automation: Atomic Multi-Field Execution
@@ -57,10 +57,11 @@ Every `value` is a **string**.
 
 ---
 
-## 2. Dropdown & Select Automation (`browser_select`)
+## 2. Dropdown, Multi-Select & Text Selection (`browser_select`)
 
-Standard `<select>` elements and custom dropdowns often fail under simple click-and-type automation. `browser_select` dispatches native CDP change events.
+Standard `<select>` elements and custom dropdowns often fail under simple click-and-type automation. `browser_select` dispatches native CDP change events, supports multi-select arrays, and can highlight text ranges inside inputs or DOM nodes.
 
+### Single Option Select (`mode: "option"`, default):
 ```json
 {
   "ref": "w:31",
@@ -68,10 +69,29 @@ Standard `<select>` elements and custom dropdowns often fail under simple click-
 }
 ```
 
-`value` is a **single string** (required) and matches either the option's `value` or its visible text, trimmed. For a custom ARIA/React dropdown it opens the popover, scans `[role="option"]`/`[role="menuitem"]` candidates, and clicks the best match.
+`value` matches either the option's `value` attribute or its visible text (trimmed). For custom ARIA/React dropdowns it opens the popover, scans `[role="option"]`/`[role="menuitem"]` candidates, and clicks the best match.
 
-### Multi-Select Support:
-`browser_select` selects one option per call. For a `<select multiple>` element, call it once per option you want selected.
+### Multi-Select Support (`values`):
+For `<select multiple>` or multi-option dropdowns, pass an array of strings via `values`:
+
+```json
+{
+  "ref": "w:31",
+  "values": ["us-east", "eu-west", "ap-south"]
+}
+```
+
+### Text Range Highlighting (`mode: "text"`):
+To highlight text inside an `<input>`, `<textarea>`, or DOM element (for copy/edit workflows), set `"mode": "text"`. On inputs and textareas, optional `start` and `end` character offsets select a sub-range (omitting them selects the entire value or element contents):
+
+```json
+{
+  "ref": "w:18",
+  "mode": "text",
+  "start": 0,
+  "end": 12
+}
+```
 
 ---
 

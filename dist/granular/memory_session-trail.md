@@ -12,7 +12,7 @@ tools:
   - "browser_recording"
   - "browser_automation"
   - "browser_thoughts"
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 
 # Session Trails & Deterministic Macro Compilation
@@ -92,20 +92,20 @@ For recurring monitoring or polling that should run without an LLM turn, `browse
 - **`persistent`**: re-run in a loop when `true`.
 - **`onResult`**: `notify_agent`, `store` (default), or `ignore`.
 
-Scripts are cleared on tab close — do not rely on them for expensive, long-running work.
+Scripts are cleared on tab close; do not rely on them for expensive, long-running work.
 
 ---
 
 ## 4. Emitting Operational Thoughts (`browser_thoughts`)
 
-Log agent rationale and internal reasoning directly to the Weavetab HUD and telemetry stream without bloating user chat responses:
+Log agent rationale and internal reasoning directly to the Weavetab HUD and telemetry stream without bloating user chat responses. `action` defaults to `"feedback"` when omitted:
 
 ```json
 {
-  "action": "feedback",
   "message": "Detected dynamic React hydration delay. Holding interaction until DOM mutation settles.",
-  "style": "observation"
+  "style": "observation",
+  "anchor": "w:15"
 }
 ```
 
-Use `"action": "question"` to surface a free-text question to the user (with `input` set to `sentence` or `paragraph`, and an optional `timeout`).
+Use `"action": "question"` to surface a free-text question to the user (with `input` set to `sentence` or `paragraph`, optional `anchor`, and an optional `timeout`). Valid `style` values: `"observation"`, `"decision"`, `"warning"`, `"question"`.

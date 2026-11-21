@@ -74,7 +74,7 @@ Options:
   console.log(`${DM}  Enterprise Domain-Driven Agent Intelligence${X}`);
   console.log(line);
   console.log('');
-  console.log(`${CB}  ✦ 41 Official MCP Tools Mapped${X}`);
+  console.log(`${CB}  ✦ 40 Official MCP Tools Mapped${X}`);
   console.log(`${CB}  ✦ Universal Step-0 ROUTER.md Decision Matrix${X}`);
   console.log(`${CB}  ✦ Multi-Agent Adapters (Antigravity, Cursor, Cline, Windsurf)${X}`);
   console.log('');

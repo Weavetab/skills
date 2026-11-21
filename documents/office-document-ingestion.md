@@ -10,7 +10,7 @@ triggers:
   - "parse table"
 tools:
   - "browser_office"
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 
 # Office Document Ingestion: Word, Excel, PDF & CSV Parsing
@@ -23,8 +23,8 @@ Agents frequently need to parse structured spreadsheets or corporate documents d
 
 `browser_office({ action: "read" })` accepts exactly one source:
 
-- **`url`** — fetch a document URL in-browser using the active session cookies. Ideal for authenticated downloads, SharePoint links, and Google Drive exports. The format is auto-detected from the URL path or MIME type (and magic bytes as a fallback).
-- **`file`** — parse a file already present in the local downloads directory. Pass a **bare filename** only (e.g. `"report.xlsx"`); path separators are rejected.
+- **`url`**: fetch a document URL in-browser using the active session cookies. Ideal for authenticated downloads, SharePoint links, and Google Drive exports. The format is auto-detected from the URL path or MIME type (and magic bytes as a fallback).
+- **`file`**: parse a file already present in the local downloads directory. Pass a **bare filename** only (e.g. `"report.xlsx"`); path separators are rejected.
 
 `max_rows` (default 500) caps Excel/CSV rows; `max_chars` (default 50000) caps PDF/Word text.
 
@@ -87,5 +87,5 @@ Word and PDF extraction return text in `content` (truncated by `max_chars`). PDF
 
 ### Operational Notes:
 - PDF/Word parsing relies on local binary dependencies (e.g. poppler); if unavailable the call returns `success: false` with an explanatory `error`.
-- If the URL resolves to an HTML login page rather than a document, `type` is `"html"` and `success` is `false` — the link is likely gated.
+- If the URL resolves to an HTML login page rather than a document, `type` is `"html"` and `success` is `false` (the link is likely gated).
 - Never point `browser_scrape` or `browser_map` at binary documents; they cannot read inside Excel, Word, or PDF files.

@@ -7,12 +7,12 @@ triggers:
   - "check pull request"
   - "github issues"
   - "inspect repo"
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 
 # GitHub Forensics & Repository Architecture Inspection
 
-Navigating GitHub repositories via web browsing burns massive token budgets loading HTML chrome, comment threads, and diff trees. The official `@weavetab/plugin-github` plugin provides a dedicated `github` tool that talks to the GitHub REST API and raw content endpoints directly — no browser DOM, no cloning.
+Navigating GitHub repositories via web browsing burns massive token budgets loading HTML chrome, comment threads, and diff trees. The official `@weavetab/plugin-github` plugin provides a dedicated `github` tool that talks to the GitHub REST API and raw content endpoints directly with no browser DOM and no cloning.
 
 Responses are cached on disk (`~/.weavetab-system/github_cache`) and subject to GitHub's API rate limits.
 

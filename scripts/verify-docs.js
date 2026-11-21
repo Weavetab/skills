@@ -18,7 +18,8 @@ const DENYLIST = [
   { token: 'STALE_ELEMENT_REFERENCE', reason: 'real codes are ELEMENT_NOT_FOUND / FINGERPRINT_MISMATCH' },
   { token: 'NODE_DETACHED', reason: 'real codes are ELEMENT_NOT_FOUND / FINGERPRINT_MISMATCH' },
   { token: 'parameterizeInputs', reason: 'macro compilation reuses original args verbatim' },
-  { token: 'values[]', reason: 'browser_select takes a singular value; multi-select is one call per option' },
+  { token: 'values[]', reason: 'use values (string array), not values[] syntax' },
+  { token: 'browser_extract_design', reason: 'browser_extract_design was removed in v2.6.4 (40 built-in tools)' },
   { token: 'policy.json', reason: 'domain policy is enforced via config, not a policy.json file' },
   { token: 'audit.log', reason: 'audit trail is logged as mission_<ts>.log' }
 ];

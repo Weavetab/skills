@@ -12,7 +12,7 @@ tools:
   - "browser_map"
   - "browser_console"
   - "browser_captcha"
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 
 # Loop Breaker & CAPTCHA Escalation Protocol
@@ -68,5 +68,5 @@ Invoke `browser_captcha` to analyze and manage the challenge:
 ```
 
 ### Action Strategy:
-1. If `human_needed` is `true` (e.g. image classification), inform the user cleanly or request human bypass — do not guess coordinates.
+1. If `human_needed` is `true` (e.g. image classification), inform the user cleanly or request human bypass instead of guessing coordinates.
 2. Otherwise pass `"action": "solve"` to attempt an automated solve (slider drag, hold, checkbox, or invisible challenges). Use `"action": "status"` to check progress and `"action": "wait_for_user"` to pause for human input.

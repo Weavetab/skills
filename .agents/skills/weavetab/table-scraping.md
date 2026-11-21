@@ -3,7 +3,7 @@ id: table-scraping
 tier: general
 triggers: []
 tools: []
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 # Table Scraping Pattern
 

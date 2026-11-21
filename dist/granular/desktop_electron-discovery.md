@@ -10,7 +10,7 @@ triggers:
   - "electron automation"
 tools:
   - "browser_detect"
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 
 # Electron Discovery & Environment Handshake

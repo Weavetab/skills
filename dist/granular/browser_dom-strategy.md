@@ -14,7 +14,7 @@ tools:
   - "browser_scrape"
   - "browser_snapshot"
   - "browser_eval"
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 
 # DOM Strategy & Token Conservation Engine
@@ -107,6 +107,16 @@ When DOM nodes are occluded or you need direct access to in-memory window state 
   "expression": "window.__INITIAL_STATE__ || document.title"
 }
 ```
+
+### Archival Snapshots (`browser_snapshot`)
+Capture or restore an MHTML snapshot for offline archival, replay testing, or compliance audits. `action` defaults to `"capture"` (optional):
+```json
+{
+  "filePath": "checkout-state.mhtml",
+  "hideOverlay": true
+}
+```
+Pass `"action": "restore"` with `filePath` (or alias `filename`) to reload a saved snapshot.
 
 ---
 

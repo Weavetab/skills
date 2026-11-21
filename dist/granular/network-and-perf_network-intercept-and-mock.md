@@ -10,7 +10,7 @@ triggers:
   - "network waterfall"
 tools:
   - "browser_network_intercept"
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 
 # Network Interception, Mocking & Telemetry
@@ -23,7 +23,7 @@ Autonomous testing and debugging often require simulating backend error states (
 
 ## 1. Mocking API Responses (`enable`)
 
-`enable` requires a `pattern` (URL glob). Every matching response is fulfilled with your mock:
+`enable` requires a `pattern` (URL glob) at the top level or inside a `rules` array fallback. Every matching response is fulfilled with your mock:
 
 ```json
 {
@@ -34,9 +34,25 @@ Autonomous testing and debugging often require simulating backend error states (
 }
 ```
 
-- **`pattern`** — URL glob, e.g. `*api/users*`. `*` and `?` are treated as wildcards.
-- **`mockStatus`** — HTTP status to return (default `200`). Use `500`/`429`/`404` to simulate failures.
-- **`mockBody`** — response body string (default `{}`). Pass JSON as a string.
+Or pass a `rules` array (the first rule supplies `pattern`/`urlPattern`, `mockStatus`, and `mockBody` when omitted at top level):
+
+```json
+{
+  "action": "enable",
+  "rules": [
+    {
+      "urlPattern": "*/api/v1/billing*",
+      "mockStatus": 500,
+      "mockBody": "{\"error\": \"upstream_timeout\"}"
+    }
+  ]
+}
+```
+
+- **`pattern`**: URL glob, e.g. `*api/users*`. `*` and `?` are treated as wildcards.
+- **`mockStatus`**: HTTP status to return (default `200`). Use `500`/`429`/`404` to simulate failures.
+- **`mockBody`**: response body string (default `{}`). Pass JSON as a string.
+- **`rules`**: optional array of `{ pattern?, urlPattern?, mockStatus?, mockBody? }` fallback objects.
 
 Mocks are served from the extension when present, otherwise via CDP's Fetch domain (fallback mode).
 
@@ -56,7 +72,7 @@ Return the browser to live traffic when a test completes:
 
 ## 3. Network Telemetry (`get_telemetry`)
 
-`get_telemetry` starts a background capture (if not already running) and returns the recorded requests — including per-request protocol timing phases, TLS/SSL certificate details when the connection exposes them, and failure reasons:
+`get_telemetry` starts a background capture (if not already running) and returns the recorded requests, including per-request protocol timing phases, TLS/SSL certificate details when the connection exposes them, and failure reasons:
 
 ```json
 {

@@ -11,7 +11,7 @@ triggers:
 tools:
   - "browser_viewport"
   - "browser_emulate"
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 
 # Device Emulation & Environment Simulation
@@ -22,6 +22,8 @@ Auditing mobile responsive layouts, testing geographic restrictions, and simulat
 
 ## 1. Device Presets & Viewport Simulation (`browser_viewport`)
 
+`action` (`"set"`, `"clear"`, `"list"`, `"preset"`) is optional and inferred automatically when omitted (passing `preset`/`devicePreset` infers `"preset"`, passing geometry or emulation options infers `"set"`). `preset` is an alias for `devicePreset`.
+
 List the available hardware presets, then apply one:
 
 ```json
@@ -30,12 +32,20 @@ List the available hardware presets, then apply one:
 
 ```json
 {
+  "preset": "iPhone 15 Pro"
+}
+```
+
+Or pass `action` and `devicePreset` explicitly:
+
+```json
+{
   "action": "preset",
   "devicePreset": "iPhone 15 Pro"
 }
 ```
 
-Or configure custom screen geometry directly with `action: "set"`:
+Or configure custom screen geometry directly (`action: "set"` can also be omitted):
 
 ```json
 {

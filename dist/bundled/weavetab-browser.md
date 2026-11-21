@@ -1,6 +1,6 @@
 # Weavetab Domain Profile: BROWSER
 
-Generated for @weavetab/skills v2.6.3
+Generated for @weavetab/skills v2.6.4
 
 
 ## dom-strategy
@@ -96,6 +96,16 @@ When DOM nodes are occluded or you need direct access to in-memory window state 
 }
 ```
 
+### Archival Snapshots (`browser_snapshot`)
+Capture or restore an MHTML snapshot for offline archival, replay testing, or compliance audits. `action` defaults to `"capture"` (optional):
+```json
+{
+  "filePath": "checkout-state.mhtml",
+  "hideOverlay": true
+}
+```
+Pass `"action": "restore"` with `filePath` (or alias `filename`) to reload a saved snapshot.
+
 ---
 
 ## 2. Volatile Ref ID & Visual Mark Navigation
@@ -154,10 +164,11 @@ Every `value` is a **string**.
 
 ---
 
-## 2. Dropdown & Select Automation (`browser_select`)
+## 2. Dropdown, Multi-Select & Text Selection (`browser_select`)
 
-Standard `<select>` elements and custom dropdowns often fail under simple click-and-type automation. `browser_select` dispatches native CDP change events.
+Standard `<select>` elements and custom dropdowns often fail under simple click-and-type automation. `browser_select` dispatches native CDP change events, supports multi-select arrays, and can highlight text ranges inside inputs or DOM nodes.
 
+### Single Option Select (`mode: "option"`, default):
 ```json
 {
   "ref": "w:31",
@@ -165,10 +176,29 @@ Standard `<select>` elements and custom dropdowns often fail under simple click-
 }
 ```
 
-`value` is a **single string** (required) and matches either the option's `value` or its visible text, trimmed. For a custom ARIA/React dropdown it opens the popover, scans `[role="option"]`/`[role="menuitem"]` candidates, and clicks the best match.
+`value` matches either the option's `value` attribute or its visible text (trimmed). For custom ARIA/React dropdowns it opens the popover, scans `[role="option"]`/`[role="menuitem"]` candidates, and clicks the best match.
 
-### Multi-Select Support:
-`browser_select` selects one option per call. For a `<select multiple>` element, call it once per option you want selected.
+### Multi-Select Support (`values`):
+For `<select multiple>` or multi-option dropdowns, pass an array of strings via `values`:
+
+```json
+{
+  "ref": "w:31",
+  "values": ["us-east", "eu-west", "ap-south"]
+}
+```
+
+### Text Range Highlighting (`mode: "text"`):
+To highlight text inside an `<input>`, `<textarea>`, or DOM element (for copy/edit workflows), set `"mode": "text"`. On inputs and textareas, optional `start` and `end` character offsets select a sub-range (omitting them selects the entire value or element contents):
+
+```json
+{
+  "ref": "w:18",
+  "mode": "text",
+  "start": 0,
+  "end": 12
+}
+```
 
 ---
 
@@ -202,10 +232,11 @@ Execute deterministic clicks on DOM elements using volatile handles (`ref`/`id`)
 ### Targeting & Options:
 - **By ref**: pass `id` (or its alias `ref`) from `browser_map`.
 - **By selector / label**: pass `selector` (alias `target`) or `label` (visible text or aria-label).
-- **By visual mark**: pass `mark: N` from `browser_map({ visual: "auto" })` for canvas/WebGL pages.
+- **By visual mark**: pass `mark: N` from `browser_map({ visual: "auto" })` (or `visual: true`) for canvas/WebGL pages.
 - **By coordinates**: pass `x`/`y`, or a raw `backendNodeId`.
-- **`intent`**: an optional semantic description (e.g. `"submit login form"`) — Weavetab checks learned memory first and clicks a high-confidence selector without DOM resolution.
-- **`include_map`**: set `true` to return a refreshed page map with the result.
+- **`force`**: set `true` to bypass pointer-event occlusion checks and click coordinates directly (useful when a decorative overlay or sticky wrapper intercepts hit-testing).
+- **`intent`**: an optional semantic description (e.g. `"submit login form"`). Weavetab checks learned memory first and clicks a high-confidence selector without DOM resolution.
+- **`include_map`**: set `true` to return a refreshed page map with the result (default `false`).
 
 > `browser_click` always dispatches a left-button single click. To double-click or right-click, use `browser_pointer` (`double_click`) or open the native context menu another way.
 
@@ -219,13 +250,14 @@ Simulate natural keystrokes into input fields, textareas, and `contenteditable` 
 {
   "ref": "w:18",
   "text": "Enterprise Search Query",
-  "clearFirst": true
+  "clear": true
 }
 ```
 
 Useful options:
-- **`clearFirst`**: wipe existing field content before typing.
+- **`clearFirst` / `clear`**: wipe existing field content before typing. `clear` is an alias for `clearFirst` and works across both keystroke and paste modes.
 - **`paste`**: instant paste mode via clipboard, auto-enabled for text longer than 8 chars.
+- **`include_map`**: set `true` to return a refreshed page map with the result (default `false`).
 - If `id`/`selector`/`label` is omitted, text is typed into the currently focused element.
 
 > [!CAUTION]
@@ -236,17 +268,26 @@ Useful options:
 
 ## 3. Physical Pointer Trajectories (`browser_pointer`)
 
-Handle complex drag-and-drop interactions, canvas sketching, hover-activated navigation flyouts, and custom sliders.
+Handle complex drag-and-drop interactions, canvas sketching, cursor movement, hover-activated navigation flyouts, and custom sliders.
 
-Actions: `hover`, `click`, `double_click`, `drag_and_drop`, `hover_chain`.
+Actions: `hover`, `move`, `click`, `double_click`, `drag_and_drop`, `hover_chain`.
 
-### Hover:
+### Hover & Move:
 ```json
 {
   "action": "hover",
   "ref": "w:12",
   "waitForChild": ".submenu",
   "holdMs": 200
+}
+```
+
+Use `"action": "move"` to move the pointer to a target ref/selector or `(x, y)` coordinates without clicking:
+```json
+{
+  "action": "move",
+  "x": 420,
+  "y": 280
 }
 ```
 
@@ -259,7 +300,7 @@ Actions: `hover`, `click`, `double_click`, `drag_and_drop`, `hover_chain`.
 ```
 
 ### Drag & Drop Pipeline:
-A single `drag_and_drop` action drives the whole drag — supply the source (`ref`/`selector`/`x`/`y`) and destination (`end_ref`/`end_selector`/`end_x`/`end_y`):
+A single `drag_and_drop` action drives the whole drag. Supply the source (`ref`/`selector`/`x`/`y`) and destination (`end_ref`/`end_selector`/`end_x`/`end_y`):
 ```json
 {
   "action": "drag_and_drop",
@@ -303,15 +344,15 @@ Native operating system file picker dialogs block autonomous agent execution bec
 
 ```json
 {
-  "nodeId": 4821,
+  "ref": "w:24",
   "filePaths": [
-    "./documents/contract.pdf",
-    "./documents/financial_report.xlsx"
+    "/abs/path/to/contract.pdf",
+    "/abs/path/to/financial_report.xlsx"
   ]
 }
 ```
 
-- **Targeting**: Supply the CDP `nodeId` (backendNodeId) of the `<input type="file">` element — obtain it from `browser_map`, `browser_inspect`, or `browser_find` output.
+- **Targeting**: Supply `ref` (from `browser_map`), `selector`, `label`, or a fallback CDP `nodeId` (`backendNodeId`) of the `<input type="file">` element.
 - **Hidden Inputs**: `browser_upload` automatically handles `display: none` file inputs commonly used in custom drag-and-drop upload widgets.
 
 ---
@@ -382,7 +423,7 @@ Draw visual consideration, target lock, danger/success, or shimmer overlays with
 ```
 
 ### Presentation Styles:
-- `"consideration"`: Soft pulsing cyan/blue outline (`#38bdf8`) with ambient glow — ideal when weighing multiple interactive candidates.
+- `"consideration"`: Soft pulsing cyan/blue outline (`#38bdf8`) with ambient glow, ideal when weighing multiple interactive candidates.
 - `"target"`: High-contrast amber lock-on ring (`#f59e0b`) before executing high-impact clicks.
 - `"danger"`: Red warning border (`#ef4444`) for destructive buttons (Delete, Reset, Purge).
 - `"success"`: Emerald glow (`#10b981`) confirming completed actions.

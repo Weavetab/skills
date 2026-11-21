@@ -1,6 +1,6 @@
 # Weavetab Domain Profile: RESILIENCE
 
-Generated for @weavetab/skills v2.6.3
+Generated for @weavetab/skills v2.6.4
 
 
 ## loop-breaker
@@ -58,7 +58,7 @@ Invoke `browser_captcha` to analyze and manage the challenge:
 ```
 
 ### Action Strategy:
-1. If `human_needed` is `true` (e.g. image classification), inform the user cleanly or request human bypass — do not guess coordinates.
+1. If `human_needed` is `true` (e.g. image classification), inform the user cleanly or request human bypass instead of guessing coordinates.
 2. Otherwise pass `"action": "solve"` to attempt an automated solve (slider drag, hold, checkbox, or invisible challenges). Use `"action": "status"` to check progress and `"action": "wait_for_user"` to pause for human input.
 
 
@@ -234,8 +234,8 @@ The successful strategy is reported back to the agent (`stored_selector`, `exact
 
 If an action fails because all recovery strategies were exhausted, the tool returns one of:
 
-- `error_code: "ELEMENT_NOT_FOUND"` — the ref was in the cached map but no longer exists in the DOM.
-- `error_code: "FINGERPRINT_MISMATCH"` — an element exists but its tag/role fingerprint no longer matches; the DOM was likely rebuilt.
+- `error_code: "ELEMENT_NOT_FOUND"`: the ref was in the cached map but no longer exists in the DOM.
+- `error_code: "FINGERPRINT_MISMATCH"`: an element exists but its tag/role fingerprint no longer matches; the DOM was likely rebuilt.
 
 Either way:
 

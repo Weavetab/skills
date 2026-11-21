@@ -3,7 +3,7 @@ id: infinite-scroll
 tier: general
 triggers: []
 tools: []
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 # Infinite Scroll Pattern
 

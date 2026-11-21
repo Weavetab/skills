@@ -1,11 +1,11 @@
 # Weavetab Domain Profile: DOCUMENTS
 
-Generated for @weavetab/skills v2.6.3
+Generated for @weavetab/skills v2.6.4
 
 
 ## canvas-and-visual-capture
 
-# Visual Capture, Canvas Forensics & Design Extraction
+# Visual Capture & Canvas Forensics
 
 Beyond textual DOM manipulation, modern web applications contain dynamic HTML5 canvas renderings (charts, maps, WebGL games), and agents often need high-fidelity visual artifacts.
 
@@ -31,7 +31,7 @@ Or crop to a specific element by CSS selector, or to a pixel rectangle with `cli
 }
 ```
 
-Options: `format` (`png` default, or `jpeg`), `quality` (JPEG only), `fullPage`, `selector`, and `clip` (`{x, y, width, height}`).
+Options: `format` (`png` default, `base64` alias, or `jpeg`), `quality` (JPEG only), `fullPage`, `selector`, and `clip` (`{x, y, width, height}`).
 
 ---
 
@@ -49,7 +49,7 @@ Render the current page into a print-ready PDF file:
 }
 ```
 
-Options: `filename` (defaults to `capture_<timestamp>.pdf`), `landscape`, `scale` (default 1.0), `pageRanges` (e.g. `"1-5"`, empty for all), and `margin` — either a single number in inches or a `{top,bottom,left,right}` object (default 0.4).
+Options: `filename` (defaults to `capture_<timestamp>.pdf`), `landscape`, `scale` (default 1.0), `pageRanges` (e.g. `"1-5"`, empty for all), and `margin` (either a single number in inches or a `{top,bottom,left,right}` object, default 0.4).
 
 ---
 
@@ -89,20 +89,6 @@ For drawing or selecting a region, pass `"action": "draw"` with a `points` array
 }
 ```
 
----
-
-## 4. Design System Extraction (`browser_extract_design`)
-
-Reverse-engineer UI stylesheets, active CSS custom properties (variables), typography scales, and color palettes:
-
-```json
-{
-  "selector": ".antigravity-hud-panel"
-}
-```
-
-Returns structured JSON representing colors, font families, shadows, and spacing tokens.
-
 
 ## office-document-ingestion
 
@@ -116,8 +102,8 @@ Agents frequently need to parse structured spreadsheets or corporate documents d
 
 `browser_office({ action: "read" })` accepts exactly one source:
 
-- **`url`** — fetch a document URL in-browser using the active session cookies. Ideal for authenticated downloads, SharePoint links, and Google Drive exports. The format is auto-detected from the URL path or MIME type (and magic bytes as a fallback).
-- **`file`** — parse a file already present in the local downloads directory. Pass a **bare filename** only (e.g. `"report.xlsx"`); path separators are rejected.
+- **`url`**: fetch a document URL in-browser using the active session cookies. Ideal for authenticated downloads, SharePoint links, and Google Drive exports. The format is auto-detected from the URL path or MIME type (and magic bytes as a fallback).
+- **`file`**: parse a file already present in the local downloads directory. Pass a **bare filename** only (e.g. `"report.xlsx"`); path separators are rejected.
 
 `max_rows` (default 500) caps Excel/CSV rows; `max_chars` (default 50000) caps PDF/Word text.
 
@@ -180,5 +166,5 @@ Word and PDF extraction return text in `content` (truncated by `max_chars`). PDF
 
 ### Operational Notes:
 - PDF/Word parsing relies on local binary dependencies (e.g. poppler); if unavailable the call returns `success: false` with an explanatory `error`.
-- If the URL resolves to an HTML login page rather than a document, `type` is `"html"` and `success` is `false` — the link is likely gated.
+- If the URL resolves to an HTML login page rather than a document, `type` is `"html"` and `success` is `false` (the link is likely gated).
 - Never point `browser_scrape` or `browser_map` at binary documents; they cannot read inside Excel, Word, or PDF files.

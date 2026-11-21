@@ -1,6 +1,6 @@
 # Contributing to Weavetab MCP Skills
 
-> **Version:** 2.6.3 | **Package:** `@weavetab/skills` | **Last Updated:** August 2026
+> **Version:** 2.6.4 | **Package:** `@weavetab/skills` | **Last Updated:** August 2026
 
 Thank you for your interest in contributing! This repository relies on community contributions to build the most powerful, autonomous AI skills possible.
 
@@ -35,16 +35,16 @@ We encourage developers to add new skills that teach AI agents how to navigate c
 ### Step-by-Step Guide
 
 1. **Fork the repository** and clone it locally.
-2. **Create a new `.md` file** in the appropriate category folder (e.g., `general/`, `automation/`, `advanced/`).
+2. **Create a new `.md` file** in the appropriate domain folder (`browser/`, `desktop/`, `memory/`, `resilience/`, `security/`, `plugins/`, `network-and-perf/`, `documents/`, `developer/`).
 3. **Use the required YAML frontmatter** at the top of your file. Example:
 
 ```yaml
 ---
 id: your-skill-name
-tier: general
+domain: browser
 triggers: [keyword1, keyword2]
 tools: [browser_navigate, browser_click]
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 ```
 
@@ -70,7 +70,7 @@ All pull requests are monitored by our **Pull Request Guard** GitHub Action:
 
 ### 2. Mandatory AI Agent / Assistant Disclosure
 We welcome skills crafted with AI coding agents (Antigravity, Claude Code, Cursor, Windsurf, Copilot, etc.) as well as 100% human-authored contributions. However, **transparency is mandatory**:
-- In the PR template, select which AI tool or workflow was utilized.
+- In the PR template, select which AI tool or workflow was used.
 - Skills must be thoroughly benchmarked with real browsers, free of placeholder stubs and hallucinated tool calls.
 
 ---
@@ -78,7 +78,7 @@ We welcome skills crafted with AI coding agents (Antigravity, Claude Code, Curso
 ## Rules & Guidelines
 
 - **Weavetab Focused:** Skills must be specifically designed for **Weavetab MCP** and use its native toolset.
-- **Version Requirement:** Skills must require **Weavetab MCP v2.6.3+**.
+- **Version Requirement:** Skills must require **Weavetab MCP v2.6.4+**.
 - **Single Responsibility:** Keep skill files focused on a single task pattern or workflow.
 - **No Emojis:** We maintain a professional standard in skill documentation to ensure strict parsing by AI agents.
 

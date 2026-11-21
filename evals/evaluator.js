@@ -14,14 +14,14 @@ const OFFICIAL_TOOLS = new Set([
   "browser_network_intercept", "browser_console", "browser_pdf", "browser_eval",
   "browser_cookies", "browser_canvas", "browser_scrape", "browser_snapshot",
   "browser_screenshot", "browser_viewport", "browser_clipboard", "browser_inspect",
-  "browser_extract_design", "browser_automation", "browser_recording",
+  "browser_automation", "browser_recording",
   "browser_detect", "browser_performance",
   "browser_office", "browser_emulate",
   "browser_checkpoint", "browser_pattern_learn"
 ]);
 
 const BANNED_TOOLS = [
-  "browser_evaluate", "browser_ask", "scrape_page", "click_element", "fill_field"
+  "browser_evaluate", "browser_ask", "scrape_page", "click_element", "fill_field", "browser_extract_design"
 ];
 
 console.log("====================================================");
@@ -94,7 +94,7 @@ for (const scenario of scenariosData.scenarios) {
   passed++;
 }
 
-// Global Check: Verify all 41 tools appear across the entire skill base
+// Global Check: Verify all 40 tools appear across the entire skill base
 console.log("\n----------------------------------------------------");
 console.log("Auditing Global Tool Coverage Across All 9 Domains...");
 const coveredTools = new Set();

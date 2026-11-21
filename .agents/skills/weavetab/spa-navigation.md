@@ -3,7 +3,7 @@ id: spa-navigation
 tier: general
 triggers: []
 tools: []
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 # SPA Navigation Pattern
 

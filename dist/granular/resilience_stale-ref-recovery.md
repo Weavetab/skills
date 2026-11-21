@@ -11,7 +11,7 @@ tools:
   - "browser_find"
   - "browser_map"
   - "browser_click"
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 
 # Stale Ref Recovery & SPA Hydration Resilience
@@ -51,8 +51,8 @@ The successful strategy is reported back to the agent (`stored_selector`, `exact
 
 If an action fails because all recovery strategies were exhausted, the tool returns one of:
 
-- `error_code: "ELEMENT_NOT_FOUND"` — the ref was in the cached map but no longer exists in the DOM.
-- `error_code: "FINGERPRINT_MISMATCH"` — an element exists but its tag/role fingerprint no longer matches; the DOM was likely rebuilt.
+- `error_code: "ELEMENT_NOT_FOUND"`: the ref was in the cached map but no longer exists in the DOM.
+- `error_code: "FINGERPRINT_MISMATCH"`: an element exists but its tag/role fingerprint no longer matches; the DOM was likely rebuilt.
 
 Either way:
 

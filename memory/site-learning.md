@@ -14,12 +14,12 @@ triggers:
 tools:
   - "browser_pattern_learn"
   - "browser_burst"
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 
-# Site Learning — Autonomous Workflow Memory
+# Site Learning: Autonomous Workflow Memory
 
-Weavetab's Site Learning engine accumulates cross-session knowledge about websites and multi-step automation flows. Each site gets one profile file at `~/.weavetab-system/memory/sites/<origin>.json` — never duplicated, always merged on write.
+Weavetab's Site Learning engine accumulates cross-session knowledge about websites and multi-step automation flows. Each site gets one profile file at `~/.weavetab-system/memory/sites/<origin>.json` (never duplicated, always merged on write).
 
 A profile holds `framework`, `captcha_frequency`, `quirks`, and named `patterns` (each with `steps`, `reliability`, `strikes`, and execution counters).
 
@@ -48,7 +48,7 @@ Use the per-pattern `reliability` (and `strikes`) values to choose your strategy
 
 | Reliability | Strikes | Strategy |
 |---|---|---|
-| ≥ 0.8, strikes = 0 | — | **Fast path**: replay the stored steps via `browser_burst` directly |
+| ≥ 0.8 | 0 | **Fast path**: replay the stored steps via `browser_burst` directly |
 | 0.5–0.79 | 0–1 | **Cautious path**: replay steps, verify `success_indicator` after each critical step |
 | < 0.5 | any | **Re-explore**: navigate manually, collect correct steps, then teach |
 | any | ≥ 3 | **Re-learn**: ignore the cached pattern, re-explore, then `learn` again with updated steps |
@@ -81,7 +81,7 @@ After successfully completing a multi-step flow for the first time (or after re-
   "steps": [
     { "tool": "browser_navigate", "target": "https://github.com/login" },
     { "tool": "browser_fill", "target": "#login_field", "value": "{{username}}" },
-    { "tool": "browser_fill", "target": "#password", "value": "{{password}}" },
+    { "tool": "browser_type_secret", "target": "#password", "extra": { "envKey": "ACCOUNT_PASSWORD" } },
     { "tool": "browser_click", "target": "[type=submit]" }
   ],
   "success_indicator": "a[aria-label='Homepage']",
@@ -94,12 +94,12 @@ Each step accepts `tool`, an optional `target` (selector or URL), an optional `v
 **Pattern Naming Rules**:
 - Use snake_case.
 - Be descriptive: `login_flow`, `pr_review`, `csv_export`, `checkout_flow`.
-- A duplicate name on the same origin is an **update** (merge) — it never creates a second pattern.
+- A duplicate name on the same origin is an **update** (merge); it never creates a second pattern.
 
 **Step Quality Rules**:
 - Prefer semantic selectors: `data-testid`, `id`, `aria-label`, readable text-based selectors.
-- Avoid hashed classes (`.hash_abc123`), positional selectors (`div:nth-child(4)`), and deep anonymous chains (`div > div > div > span`) — the engine drops volatile selectors during compilation.
-- For sensitive inputs, record a placeholder like `{{username}}` — never hardcode credentials.
+- Avoid hashed classes (`.hash_abc123`), positional selectors (`div:nth-child(4)`), and deep anonymous chains (`div > div > div > span`); the engine drops volatile selectors during compilation.
+- For sensitive inputs, use `browser_type_secret` with `envKey` or a placeholder like `{{username}}`; never hardcode credentials.
 
 ---
 
@@ -159,10 +159,10 @@ For rate limits:
 
 ## 7. Anti-Patterns to Avoid
 
-- **Never create per-session pattern names** like `login_2026_09_16` — one name per workflow per origin, forever updated in place.
-- **Never call `browser_pattern_learn` in a loop** — one call per workflow completion. The write is idempotent (skips the disk write if nothing changed).
-- **Never store credentials in steps** — use placeholders or `browser_type_secret` during actual execution.
-- **Never write to `~/.weavetab/`** — all memory belongs in `~/.weavetab-system/memory/sites/`.
+- **Never create per-session pattern names** like `login_2026_09_16`; keep one name per workflow per origin, updated in place.
+- **Never call `browser_pattern_learn` in a loop**: call once per workflow completion. The write is idempotent (skips the disk write if nothing changed).
+- **Never store credentials in steps**: use placeholders or `browser_type_secret` during actual execution.
+- **Never write to `~/.weavetab/`**: all memory belongs in `~/.weavetab-system/memory/sites/`.
 
 ---
 

@@ -1,4 +1,4 @@
-# Weavetab Complete Enterprise Agent Suite (v2.6.3)
+# Weavetab Complete Enterprise Agent Suite (v2.6.4)
 
 
 
@@ -8,7 +8,7 @@
 
 # Weavetab Domain Profile: BROWSER
 
-Generated for @weavetab/skills v2.6.3
+Generated for @weavetab/skills v2.6.4
 
 
 ## dom-strategy
@@ -104,6 +104,16 @@ When DOM nodes are occluded or you need direct access to in-memory window state 
 }
 ```
 
+### Archival Snapshots (`browser_snapshot`)
+Capture or restore an MHTML snapshot for offline archival, replay testing, or compliance audits. `action` defaults to `"capture"` (optional):
+```json
+{
+  "filePath": "checkout-state.mhtml",
+  "hideOverlay": true
+}
+```
+Pass `"action": "restore"` with `filePath` (or alias `filename`) to reload a saved snapshot.
+
 ---
 
 ## 2. Volatile Ref ID & Visual Mark Navigation
@@ -162,10 +172,11 @@ Every `value` is a **string**.
 
 ---
 
-## 2. Dropdown & Select Automation (`browser_select`)
+## 2. Dropdown, Multi-Select & Text Selection (`browser_select`)
 
-Standard `<select>` elements and custom dropdowns often fail under simple click-and-type automation. `browser_select` dispatches native CDP change events.
+Standard `<select>` elements and custom dropdowns often fail under simple click-and-type automation. `browser_select` dispatches native CDP change events, supports multi-select arrays, and can highlight text ranges inside inputs or DOM nodes.
 
+### Single Option Select (`mode: "option"`, default):
 ```json
 {
   "ref": "w:31",
@@ -173,10 +184,29 @@ Standard `<select>` elements and custom dropdowns often fail under simple click-
 }
 ```
 
-`value` is a **single string** (required) and matches either the option's `value` or its visible text, trimmed. For a custom ARIA/React dropdown it opens the popover, scans `[role="option"]`/`[role="menuitem"]` candidates, and clicks the best match.
+`value` matches either the option's `value` attribute or its visible text (trimmed). For custom ARIA/React dropdowns it opens the popover, scans `[role="option"]`/`[role="menuitem"]` candidates, and clicks the best match.
 
-### Multi-Select Support:
-`browser_select` selects one option per call. For a `<select multiple>` element, call it once per option you want selected.
+### Multi-Select Support (`values`):
+For `<select multiple>` or multi-option dropdowns, pass an array of strings via `values`:
+
+```json
+{
+  "ref": "w:31",
+  "values": ["us-east", "eu-west", "ap-south"]
+}
+```
+
+### Text Range Highlighting (`mode: "text"`):
+To highlight text inside an `<input>`, `<textarea>`, or DOM element (for copy/edit workflows), set `"mode": "text"`. On inputs and textareas, optional `start` and `end` character offsets select a sub-range (omitting them selects the entire value or element contents):
+
+```json
+{
+  "ref": "w:18",
+  "mode": "text",
+  "start": 0,
+  "end": 12
+}
+```
 
 ---
 
@@ -210,10 +240,11 @@ Execute deterministic clicks on DOM elements using volatile handles (`ref`/`id`)
 ### Targeting & Options:
 - **By ref**: pass `id` (or its alias `ref`) from `browser_map`.
 - **By selector / label**: pass `selector` (alias `target`) or `label` (visible text or aria-label).
-- **By visual mark**: pass `mark: N` from `browser_map({ visual: "auto" })` for canvas/WebGL pages.
+- **By visual mark**: pass `mark: N` from `browser_map({ visual: "auto" })` (or `visual: true`) for canvas/WebGL pages.
 - **By coordinates**: pass `x`/`y`, or a raw `backendNodeId`.
-- **`intent`**: an optional semantic description (e.g. `"submit login form"`) — Weavetab checks learned memory first and clicks a high-confidence selector without DOM resolution.
-- **`include_map`**: set `true` to return a refreshed page map with the result.
+- **`force`**: set `true` to bypass pointer-event occlusion checks and click coordinates directly (useful when a decorative overlay or sticky wrapper intercepts hit-testing).
+- **`intent`**: an optional semantic description (e.g. `"submit login form"`). Weavetab checks learned memory first and clicks a high-confidence selector without DOM resolution.
+- **`include_map`**: set `true` to return a refreshed page map with the result (default `false`).
 
 > `browser_click` always dispatches a left-button single click. To double-click or right-click, use `browser_pointer` (`double_click`) or open the native context menu another way.
 
@@ -227,13 +258,14 @@ Simulate natural keystrokes into input fields, textareas, and `contenteditable` 
 {
   "ref": "w:18",
   "text": "Enterprise Search Query",
-  "clearFirst": true
+  "clear": true
 }
 ```
 
 Useful options:
-- **`clearFirst`**: wipe existing field content before typing.
+- **`clearFirst` / `clear`**: wipe existing field content before typing. `clear` is an alias for `clearFirst` and works across both keystroke and paste modes.
 - **`paste`**: instant paste mode via clipboard, auto-enabled for text longer than 8 chars.
+- **`include_map`**: set `true` to return a refreshed page map with the result (default `false`).
 - If `id`/`selector`/`label` is omitted, text is typed into the currently focused element.
 
 > [!CAUTION]
@@ -244,17 +276,26 @@ Useful options:
 
 ## 3. Physical Pointer Trajectories (`browser_pointer`)
 
-Handle complex drag-and-drop interactions, canvas sketching, hover-activated navigation flyouts, and custom sliders.
+Handle complex drag-and-drop interactions, canvas sketching, cursor movement, hover-activated navigation flyouts, and custom sliders.
 
-Actions: `hover`, `click`, `double_click`, `drag_and_drop`, `hover_chain`.
+Actions: `hover`, `move`, `click`, `double_click`, `drag_and_drop`, `hover_chain`.
 
-### Hover:
+### Hover & Move:
 ```json
 {
   "action": "hover",
   "ref": "w:12",
   "waitForChild": ".submenu",
   "holdMs": 200
+}
+```
+
+Use `"action": "move"` to move the pointer to a target ref/selector or `(x, y)` coordinates without clicking:
+```json
+{
+  "action": "move",
+  "x": 420,
+  "y": 280
 }
 ```
 
@@ -267,7 +308,7 @@ Actions: `hover`, `click`, `double_click`, `drag_and_drop`, `hover_chain`.
 ```
 
 ### Drag & Drop Pipeline:
-A single `drag_and_drop` action drives the whole drag — supply the source (`ref`/`selector`/`x`/`y`) and destination (`end_ref`/`end_selector`/`end_x`/`end_y`):
+A single `drag_and_drop` action drives the whole drag. Supply the source (`ref`/`selector`/`x`/`y`) and destination (`end_ref`/`end_selector`/`end_x`/`end_y`):
 ```json
 {
   "action": "drag_and_drop",
@@ -311,15 +352,15 @@ Native operating system file picker dialogs block autonomous agent execution bec
 
 ```json
 {
-  "nodeId": 4821,
+  "ref": "w:24",
   "filePaths": [
-    "./documents/contract.pdf",
-    "./documents/financial_report.xlsx"
+    "/abs/path/to/contract.pdf",
+    "/abs/path/to/financial_report.xlsx"
   ]
 }
 ```
 
-- **Targeting**: Supply the CDP `nodeId` (backendNodeId) of the `<input type="file">` element — obtain it from `browser_map`, `browser_inspect`, or `browser_find` output.
+- **Targeting**: Supply `ref` (from `browser_map`), `selector`, `label`, or a fallback CDP `nodeId` (`backendNodeId`) of the `<input type="file">` element.
 - **Hidden Inputs**: `browser_upload` automatically handles `display: none` file inputs commonly used in custom drag-and-drop upload widgets.
 
 ---
@@ -390,7 +431,7 @@ Draw visual consideration, target lock, danger/success, or shimmer overlays with
 ```
 
 ### Presentation Styles:
-- `"consideration"`: Soft pulsing cyan/blue outline (`#38bdf8`) with ambient glow — ideal when weighing multiple interactive candidates.
+- `"consideration"`: Soft pulsing cyan/blue outline (`#38bdf8`) with ambient glow, ideal when weighing multiple interactive candidates.
 - `"target"`: High-contrast amber lock-on ring (`#f59e0b`) before executing high-impact clicks.
 - `"danger"`: Red warning border (`#ef4444`) for destructive buttons (Delete, Reset, Purge).
 - `"success"`: Emerald glow (`#10b981`) confirming completed actions.
@@ -540,7 +581,7 @@ The auto-heal routine re-establishes CDP protocol sessions, reconnects event lis
 
 # Weavetab Domain Profile: DESKTOP
 
-Generated for @weavetab/skills v2.6.3
+Generated for @weavetab/skills v2.6.4
 
 
 ## desktop-targeting
@@ -570,7 +611,7 @@ Pass `"app": "<application_name>"` to target the Electron application.
 {
   "app": "discord",
   "ref": "w:88",
-  "text": "Deployment v2.6.3 completed successfully."
+  "text": "Deployment v2.6.4 completed successfully."
 }
 ```
 
@@ -722,7 +763,7 @@ Once launched with `--remote-debugging-port`, `browser_detect` immediately refle
 
 # Weavetab Domain Profile: MEMORY
 
-Generated for @weavetab/skills v2.6.3
+Generated for @weavetab/skills v2.6.4
 
 
 ## selector-memory-system
@@ -733,7 +774,7 @@ Weavetab operates a two-tier persistent memory system. Understanding both layers
 
 ---
 
-## Tier 1 — Selector Confidence Cache (`~/.weavetab-system/memory/`)
+## Tier 1: Selector Confidence Cache (`~/.weavetab-system/memory/`)
 
 Per-domain JSON files (one per hostname) track individual element selectors and their interaction history.
 
@@ -743,8 +784,8 @@ Every time an element is located and interacted with, Weavetab calculates a conf
 3. **Origin Isolation**: Learned selectors are strictly namespaced to the origin to prevent cross-site contamination.
 
 ### Strike Degradation
-- **Strike 1**: Marked as degraded — falls back to secondary candidates or fuzzy label match.
-- **Strike 2**: Deprecated — immediate fallback to full DOM inspection via `browser_find` or `browser_map`.
+- **Strike 1**: Marked as degraded; falls back to secondary candidates or fuzzy label match.
+- **Strike 2**: Deprecated; immediate fallback to full DOM inspection via `browser_find` or `browser_map`.
 - **Strike 3**: Purged from memory cache to prevent stale lookups.
 
 ### Agent Discipline for Tier 1
@@ -754,15 +795,15 @@ Every time an element is located and interacted with, Weavetab calculates a conf
 
 ---
 
-## Tier 2 — Site Profiles & Workflow Patterns (`~/.weavetab-system/memory/sites/`)
+## Tier 2: Site Profiles & Workflow Patterns (`~/.weavetab-system/memory/sites/`)
 
-One JSON file per origin stores named multi-step workflow patterns, site quirks, and reliability scores. This is the **Intelligent Memory** layer — agents learn entire flows, not just individual selectors.
+One JSON file per origin stores named multi-step workflow patterns, site quirks, and reliability scores. This is the **Intelligent Memory** layer: agents learn entire flows, not just individual selectors.
 
 ### Checking a Site Profile at Session Start
 Always call `browser_pattern_learn` with `action: "get"` when starting an automation session on a site you may have visited before:
 
 ```json
-{ "origin": "https://github.com" }
+{ "action": "get", "origin": "https://github.com" }
 ```
 
 Response tells you:
@@ -774,7 +815,7 @@ Response tells you:
 ### Fast-Path Decision Rule
 | Reliability | Action |
 |---|---|
-| **≥ 0.8** | Use pattern steps directly via `browser_burst` — skip exploratory navigation |
+| **≥ 0.8** | Use pattern steps directly via `browser_burst` and skip exploratory navigation |
 | **0.5 – 0.79** | Attempt pattern but verify success indicator before moving on |
 | **< 0.5 or strikes ≥ 3** | Ignore pattern, re-explore from scratch, then teach via `browser_pattern_learn` |
 
@@ -789,7 +830,7 @@ After successfully completing a multi-step flow:
   "steps": [
     { "tool": "browser_click", "target": ".btn-login" },
     { "tool": "browser_fill", "target": "#login_field", "value": "{{username}}" },
-    { "tool": "browser_fill", "target": "#password", "value": "{{password}}" },
+    { "tool": "browser_type_secret", "target": "#password", "extra": { "envKey": "ACCOUNT_PASSWORD" } },
     { "tool": "browser_click", "target": "[type=submit]" }
   ],
   "success_indicator": "a[aria-label='Homepage']"
@@ -821,7 +862,7 @@ When you discover a cookie banner or rate limit:
 }
 ```
 
-On future visits, the quirk is present in the profile so you can dismiss banners before starting your main workflow — zero wasted agent turns.
+On future visits, the quirk is present in the profile so you can dismiss banners before starting your main workflow with zero wasted agent turns.
 
 ---
 
@@ -832,7 +873,7 @@ On future visits, the quirk is present in the profile so you can dismiss banners
 | Tier 1 selectors | `~/.weavetab-system/memory/<hostname>.json` | Engine (auto) |
 | Tier 2 site profiles | `~/.weavetab-system/memory/sites/<origin>.json` | Engine via `browser_pattern_learn` |
 | Knowledge hints | `~/.weavetab/knowledge/<hostname>.md` | Engine (auto, 20-token notes) |
-| User config | `~/.weavetab/config.json` | Human — never written by agents |
+| User config | `~/.weavetab/config.json` | Human (never written by agents) |
 
 
 ## session-trail
@@ -914,30 +955,30 @@ For recurring monitoring or polling that should run without an LLM turn, `browse
 - **`persistent`**: re-run in a loop when `true`.
 - **`onResult`**: `notify_agent`, `store` (default), or `ignore`.
 
-Scripts are cleared on tab close — do not rely on them for expensive, long-running work.
+Scripts are cleared on tab close; do not rely on them for expensive, long-running work.
 
 ---
 
 ## 4. Emitting Operational Thoughts (`browser_thoughts`)
 
-Log agent rationale and internal reasoning directly to the Weavetab HUD and telemetry stream without bloating user chat responses:
+Log agent rationale and internal reasoning directly to the Weavetab HUD and telemetry stream without bloating user chat responses. `action` defaults to `"feedback"` when omitted:
 
 ```json
 {
-  "action": "feedback",
   "message": "Detected dynamic React hydration delay. Holding interaction until DOM mutation settles.",
-  "style": "observation"
+  "style": "observation",
+  "anchor": "w:15"
 }
 ```
 
-Use `"action": "question"` to surface a free-text question to the user (with `input` set to `sentence` or `paragraph`, and an optional `timeout`).
+Use `"action": "question"` to surface a free-text question to the user (with `input` set to `sentence` or `paragraph`, optional `anchor`, and an optional `timeout`). Valid `style` values: `"observation"`, `"decision"`, `"warning"`, `"question"`.
 
 
 ## site-learning
 
-# Site Learning — Autonomous Workflow Memory
+# Site Learning: Autonomous Workflow Memory
 
-Weavetab's Site Learning engine accumulates cross-session knowledge about websites and multi-step automation flows. Each site gets one profile file at `~/.weavetab-system/memory/sites/<origin>.json` — never duplicated, always merged on write.
+Weavetab's Site Learning engine accumulates cross-session knowledge about websites and multi-step automation flows. Each site gets one profile file at `~/.weavetab-system/memory/sites/<origin>.json` (never duplicated, always merged on write).
 
 A profile holds `framework`, `captcha_frequency`, `quirks`, and named `patterns` (each with `steps`, `reliability`, `strikes`, and execution counters).
 
@@ -966,7 +1007,7 @@ Use the per-pattern `reliability` (and `strikes`) values to choose your strategy
 
 | Reliability | Strikes | Strategy |
 |---|---|---|
-| ≥ 0.8, strikes = 0 | — | **Fast path**: replay the stored steps via `browser_burst` directly |
+| ≥ 0.8 | 0 | **Fast path**: replay the stored steps via `browser_burst` directly |
 | 0.5–0.79 | 0–1 | **Cautious path**: replay steps, verify `success_indicator` after each critical step |
 | < 0.5 | any | **Re-explore**: navigate manually, collect correct steps, then teach |
 | any | ≥ 3 | **Re-learn**: ignore the cached pattern, re-explore, then `learn` again with updated steps |
@@ -999,7 +1040,7 @@ After successfully completing a multi-step flow for the first time (or after re-
   "steps": [
     { "tool": "browser_navigate", "target": "https://github.com/login" },
     { "tool": "browser_fill", "target": "#login_field", "value": "{{username}}" },
-    { "tool": "browser_fill", "target": "#password", "value": "{{password}}" },
+    { "tool": "browser_type_secret", "target": "#password", "extra": { "envKey": "ACCOUNT_PASSWORD" } },
     { "tool": "browser_click", "target": "[type=submit]" }
   ],
   "success_indicator": "a[aria-label='Homepage']",
@@ -1012,12 +1053,12 @@ Each step accepts `tool`, an optional `target` (selector or URL), an optional `v
 **Pattern Naming Rules**:
 - Use snake_case.
 - Be descriptive: `login_flow`, `pr_review`, `csv_export`, `checkout_flow`.
-- A duplicate name on the same origin is an **update** (merge) — it never creates a second pattern.
+- A duplicate name on the same origin is an **update** (merge); it never creates a second pattern.
 
 **Step Quality Rules**:
 - Prefer semantic selectors: `data-testid`, `id`, `aria-label`, readable text-based selectors.
-- Avoid hashed classes (`.hash_abc123`), positional selectors (`div:nth-child(4)`), and deep anonymous chains (`div > div > div > span`) — the engine drops volatile selectors during compilation.
-- For sensitive inputs, record a placeholder like `{{username}}` — never hardcode credentials.
+- Avoid hashed classes (`.hash_abc123`), positional selectors (`div:nth-child(4)`), and deep anonymous chains (`div > div > div > span`); the engine drops volatile selectors during compilation.
+- For sensitive inputs, use `browser_type_secret` with `envKey` or a placeholder like `{{username}}`; never hardcode credentials.
 
 ---
 
@@ -1077,10 +1118,10 @@ For rate limits:
 
 ## 7. Anti-Patterns to Avoid
 
-- **Never create per-session pattern names** like `login_2026_09_16` — one name per workflow per origin, forever updated in place.
-- **Never call `browser_pattern_learn` in a loop** — one call per workflow completion. The write is idempotent (skips the disk write if nothing changed).
-- **Never store credentials in steps** — use placeholders or `browser_type_secret` during actual execution.
-- **Never write to `~/.weavetab/`** — all memory belongs in `~/.weavetab-system/memory/sites/`.
+- **Never create per-session pattern names** like `login_2026_09_16`; keep one name per workflow per origin, updated in place.
+- **Never call `browser_pattern_learn` in a loop**: call once per workflow completion. The write is idempotent (skips the disk write if nothing changed).
+- **Never store credentials in steps**: use placeholders or `browser_type_secret` during actual execution.
+- **Never write to `~/.weavetab/`**: all memory belongs in `~/.weavetab-system/memory/sites/`.
 
 ---
 
@@ -1113,7 +1154,7 @@ Total agent turns for a known site: **3 tool calls** vs. potentially 12+ with fu
 
 # Weavetab Domain Profile: RESILIENCE
 
-Generated for @weavetab/skills v2.6.3
+Generated for @weavetab/skills v2.6.4
 
 
 ## loop-breaker
@@ -1171,7 +1212,7 @@ Invoke `browser_captcha` to analyze and manage the challenge:
 ```
 
 ### Action Strategy:
-1. If `human_needed` is `true` (e.g. image classification), inform the user cleanly or request human bypass — do not guess coordinates.
+1. If `human_needed` is `true` (e.g. image classification), inform the user cleanly or request human bypass instead of guessing coordinates.
 2. Otherwise pass `"action": "solve"` to attempt an automated solve (slider drag, hold, checkbox, or invisible challenges). Use `"action": "status"` to check progress and `"action": "wait_for_user"` to pause for human input.
 
 
@@ -1347,8 +1388,8 @@ The successful strategy is reported back to the agent (`stored_selector`, `exact
 
 If an action fails because all recovery strategies were exhausted, the tool returns one of:
 
-- `error_code: "ELEMENT_NOT_FOUND"` — the ref was in the cached map but no longer exists in the DOM.
-- `error_code: "FINGERPRINT_MISMATCH"` — an element exists but its tag/role fingerprint no longer matches; the DOM was likely rebuilt.
+- `error_code: "ELEMENT_NOT_FOUND"`: the ref was in the cached map but no longer exists in the DOM.
+- `error_code: "FINGERPRINT_MISMATCH"`: an element exists but its tag/role fingerprint no longer matches; the DOM was likely rebuilt.
 
 Either way:
 
@@ -1363,7 +1404,7 @@ Either way:
 
 # Weavetab Domain Profile: SECURITY
 
-Generated for @weavetab/skills v2.6.3
+Generated for @weavetab/skills v2.6.4
 
 
 ## rbac-and-policies
@@ -1382,24 +1423,38 @@ Roles are configured per agent (in `config.json`). The server checks the role **
 | :--- | :--- | :--- |
 | `admin` | Full access (`*`). | Primary operator / lead agent. |
 | `operator` | Full access (`*`). | Standard automation agent. |
-| `automation` | Every tool except `browser_thoughts` — automation agents must be non-interactive. | Background cron / worker. |
-| `viewer` | Read-only set only: `browser_map`, `browser_find`, `browser_scrape`, `browser_console`, `browser_eval`, `browser_inspect`, `browser_extract_design`, `browser_snapshot`, `browser_screenshot`, `browser_pdf`, `browser_cookies`, `browser_tabs`, `browser_wait`, `browser_pattern_learn`. | Research subagents / scrapers. |
+| `automation` | Every tool except `browser_thoughts` (automation agents must be non-interactive). | Background cron / worker. |
+| `viewer` | Read-only set only (13 tools): `browser_map`, `browser_find`, `browser_scrape`, `browser_console`, `browser_inspect`, `browser_snapshot`, `browser_screenshot`, `browser_pdf`, `browser_cookies`, `browser_tabs`, `browser_wait`, `browser_pattern_learn`, `browser_detect`. `browser_eval` is excluded. | Research subagents / scrapers. |
 | `system` | `browser_thoughts`, `browser_detect`, `browser_performance`, `browser_checkpoint`, `browser_pattern_learn`. | Internal/system operations. |
 
-Any other role value is treated as fully allowed.
+Any unknown or unrecognized role value is rejected (`Unknown or unauthorized role`).
 
 ---
 
-## 2. Handling Permission Denials
+## 2. Action-Level Read-Only Enforcement
+
+Both the `viewer` role and domains configured with `mode: "read-only"` enforce action-level restrictions on dual-purpose tools:
+
+| Tool | Permitted Actions / Constraints in `viewer` and `read-only` Mode |
+| :--- | :--- |
+| `browser_cookies` | Only `action: "get"` or `"list"`. If `url` is supplied, it must be **same-origin** with the active tab and pass domain policy. |
+| `browser_tabs` | Only `action: "list"` or `"list_windows"` (opening, closing, switching, or focusing windows is blocked). |
+| `browser_snapshot` | Only `action: "capture"` (`"restore"` is blocked). `filePath`/`filename` rejects `..` path traversal, and absolute paths must stay inside the configured `snapshotDir`. |
+| `browser_console` | Only `action: "read"` (`"clear"` is blocked). |
+| `browser_pattern_learn` | Only `action: "get"` (`"learn"`, `"record_execution"`, and `"record_quirk"` are blocked). |
+
+---
+
+## 3. Handling Permission Denials
 
 There is no JSON `error_code` for RBAC. A denied call fails with `isError: true` and a plain-text message prefixed with `[!]`:
 
 ```
-[!] Role 'viewer' does not have permission to use 'browser_click'. Viewer role only permits read-only tools (map/find/scrape/console/eval/inspect/snapshot/pdf/cookies).
+[!] Role 'viewer' does not have permission to use 'browser_click'. Viewer role only permits read-only tools (map/find/scrape/console/inspect/snapshot/screenshot/pdf/cookies/tabs/wait/pattern_learn/detect).
 ```
 
 ### Protocol:
-1. Do not retry the denied tool — the role will not change mid-session.
+1. Do not retry the denied tool; the role will not change mid-session.
 2. Delegate the interactive action to the parent agent or a higher-privilege operator.
 3. Limit your output to findings gathered via read-only tools (`browser_scrape`, `browser_map`, `browser_inspect`).
 
@@ -1408,20 +1463,26 @@ There is no JSON `error_code` for RBAC. A denied call fails with `isError: true`
 
 # Secret Containment Protocol & Zero-Bleed Execution
 
-AI agent transcripts, LLM providers, and tool logs represent massive attack surfaces for credential leaks. Weavetab enforces a hardware-grade **Zero-Bleed Security Guarantee** for sensitive inputs.
+AI agent transcripts, LLM providers, and tool logs are high-risk attack surfaces for credential leaks. Weavetab enforces **Zero-Bleed Secret Containment** for sensitive inputs.
 
 ---
 
 ## 1. Entering Credentials with `browser_type_secret`
 
-Whenever an agent inputs passwords, two-factor backup codes, credit card numbers, or proprietary API keys, you MUST use `browser_type_secret`.
+Whenever an agent inputs passwords, two-factor backup codes, credit card numbers, or API keys, you MUST use `browser_type_secret`.
 
-`browser_type_secret` never accepts a plaintext secret. It reads the value from an **environment variable** on the host running the MCP server, so the secret never reaches the agent transcript. Set the variable first (e.g. `export PORTAL_PASSWORD="…"`), then reference it by key:
+`browser_type_secret` never accepts a plaintext secret and never reads raw `process.env`. Secrets are stored in Weavetab's domain-scoped secret store (`JsonSecretStore`) via the CLI so the value stays in-process and never enters the agent transcript. Store the credential first:
+
+```bash
+weavetab secrets set ACCOUNT_PASSWORD
+```
+
+Then reference it by `envKey`:
 
 ```json
 {
   "ref": "w:12",
-  "envKey": "PORTAL_PASSWORD"
+  "envKey": "ACCOUNT_PASSWORD"
 }
 ```
 
@@ -1429,30 +1490,43 @@ Accepted targeting parameters: `id` (alias `ref`) or `target` (CSS selector). `e
 
 ---
 
-## 2. The Zero-Bleed Guarantee Architecture
+## 2. Domain & URL Origin Enforcement
 
-When `browser_type_secret` is invoked:
-1. **CDP Interception**: The secret is typed via masked CDP synthetic key events.
-2. **HUD Redaction**: The browser Heads-Up Display (HUD) and visual overlay strictly renders bullets (`••••••••`).
-3. **Log Sanitization**: Console logs, MCP server logs, and JSON return values strip the secret string and return:
+Before loading the secret value from the store, `browser_type_secret` inspects the active tab's URL:
+
+1. **No-Host URLs Blocked (`INVALID_URL`)**: Local and synthetic origins without a hostname (such as `file://` and `about:blank`) are rejected immediately.
+2. **Allowed-Domain Check (`DOMAIN_NOT_ALLOWED`)**: If the current tab's hostname is not in the secret key's allowed domain list, the call hard-fails before the secret is resolved. This prevents prompt-injected navigations from exfiltrating credentials to attacker origins.
+3. **Missing Key (`SECRET_NOT_FOUND`)**: If the key has not been configured, instruct the user to run `weavetab secrets set <KEY>`.
+
+---
+
+## 3. The Zero-Bleed Containment Architecture
+
+When `browser_type_secret` executes:
+1. **In-Process CDP Injection**: The secret flows directly from `secretStore` to CDP `Input.insertText` without crossing tool arguments or results.
+2. **DOM & HUD Hardening**: The target input is marked `data-wt-secret="true"` (redacted by subsequent `browser_map`, `browser_scrape`, `browser_snapshot`, and delta reads) and the HUD displays `injecting [REDACTED]...`.
+3. **Log & Result Sanitization**: Trail entries, server logs, error messages (`SessionSecretTracker.redactAll`), and tool outputs strip the secret string and return only metadata:
    ```json
    {
      "success": true,
-     "message": "Secret typed successfully into ref 'w:12' (length: 26). Value redacted."
+     "typed_into": "Password",
+     "ref": "w:12",
+     "key": "ACCOUNT_PASSWORD",
+     "domain": "portal.example.com"
    }
    ```
 4. **No Re-Emission**: Never print or echo raw credentials into subsequent model thoughts or conversation messages.
 
 ---
 
-## 3. Strict Operating Prohibition
+## 4. Strict Operating Prohibition
 
 > [!CAUTION]
 > Under NO circumstances should an agent pass passwords or credentials to:
 > - `browser_type`
 > - `browser_fill`
 > - `browser_eval`
-> 
+>
 > Doing so causes plaintext secrets to enter unmasked transcripts and tool logs.
 
 
@@ -1462,106 +1536,167 @@ When `browser_type_secret` is invoked:
 
 # Weavetab Domain Profile: PLUGINS
 
-Generated for @weavetab/skills v2.6.3
+Generated for @weavetab/skills v2.6.4
 
 
 ## hooks-and-overrides
 
 # Plugin Hooks & Lifecycle Overrides
 
-Plugins built with `@weavetab/sdk` register lifecycle hooks that run before and after tool executions. Understanding these hooks helps agents interpret custom tool behavior and blocked actions.
+Plugins built with `@weavetab/sdk` register lifecycle hooks, tool overrides, and host proxy calls gated strictly by static permissions in `weavetab.json`. The MCP loader ignores JS-exported permission objects so every hook and override is auditable before execution.
 
 ---
 
 ## 1. Supported Plugin Hooks
 
-The `PluginHooks` interface exposes three primary interceptors (with backwards-compatible aliases):
+The `PluginHooks` interface exposes four interceptors (requiring matching `hooks.*` permissions in `weavetab.json`):
 
-1. **`onBeforeAction(handler)`** — *alias:* `beforeToolCall`
+1. **`onBeforeAction(handler)`** (*alias:* `beforeToolCall`, permission: `hooks.onBeforeAction`)
    - `handler(tool, args, session)` runs **before** any tool executes.
-   - It may return a modified `args` object (replacing the arguments) or `{ __blocked: true, reason }` to abort the call.
-   - Typical uses: argument validation, tenant/header injection, proxy routing.
-2. **`onAfterAction(handler)`** — *alias:* `afterToolCall`
+   - May return a modified `args` object (replacing the arguments) or `{ __blocked: true, reason }` to abort the call.
+   - Typical uses: argument validation, tenant/header injection, domain or action guardrails.
+2. **`onAfterAction(handler)`** (*alias:* `afterToolCall`, permission: `hooks.onAfterAction`)
    - `handler(tool, result, session, args)` runs **after** a tool completes.
-   - Its return value replaces the tool result — used for telemetry, timing, or enriching output.
-3. **`onDOMMutation(handler)`** — *alias:* `onPageNavigate`
-   - `handler(delta, session)` observes real-time DOM mutation / action deltas (added, removed, and changed elements, `significantChange`, `stable_count`).
+   - Its return value replaces the tool result for telemetry, timing, or enriched output.
+3. **`onDOMMutation(handler)`** (permission: `hooks.onDOMMutation`)
+   - `handler(delta, session)` observes real-time DOM mutation and action deltas (`added`, `removed`, `changed`, `significantChange`, `stable_count`).
+4. **`onPageNavigate(handler)`** (permission: `hooks.onPageNavigate`)
+   - `handler(url, session)` runs when the active page navigates to a new URL.
 
 ---
 
-## 2. Agent Operational Awareness
+## 2. Built-In Tool Overrides & Removals
 
-- A blocked action surfaces as a normal tool error (the server turns `__blocked` into an error result). If a plugin blocks a tool you expected to succeed, do not retry it blindly — report the block reason and pick another approach.
+Plugins can wrap or disable any of the 40 built-in MCP tools when declared in `weavetab.json`:
+
+- **`ctx.mcp.overrideTool(toolName, handler)`** (requires `permissions.tools.override: ["<toolName>"]`): wraps or replaces a built-in tool; receives `(args, session, config, originalHandler)`.
+- **`ctx.mcp.removeTool(toolName)`** (requires `permissions.tools.remove: ["<toolName>"]`): hides a built-in tool from the active MCP surface.
+
+---
+
+## 3. Host Proxies Available in Plugin Contexts
+
+Tool handlers, command handlers, and lifecycle callbacks interact with the host through sandboxed proxies:
+
+- **`TabProxy` (`callCtx.tab`)**: `isAvailable()`, `url()`, `title()`, `evaluate(fn, ...args)`, `waitForSelector(selector, opts)`, `extract(selector, mode)`.
+- **`DesktopProxy` (`callCtx.desktop`)**: `isAvailable()`, `listApps()`, `getApp(name)`, `getTargets(portOrName)` (accepts a CDP port number or desktop app name/alias like `"vscode"`).
+- **`PluginStorage` (`ctx.storage` / `callCtx.storage`)**: scoped to `~/.weavetab/plugins/<name>/` (`get`, `set`, `delete`, `getJSON`, `setJSON`, `getPath`, `list`, `setWithExpiry`, `getWithExpiry`, `remember`, `clear`, `pruneExpired()`).
+- **`PluginExtensionBridge` (`ctx.extension` / `callCtx.extension`)**: `send`, `setHudState`, `showThought`, `clearThought`, `injectStyles`/`injectCss`, `injectScript`, `mountPanel`, `clearPanel`, `hideOverlay`, `restoreOverlay`.
+
+---
+
+## 4. Agent Operational Awareness
+
+- A blocked action surfaces as a normal tool error (the server turns `__blocked` into an error result). If a plugin blocks a tool you expected to succeed, do not retry it blindly; report the block reason and pick another approach.
 - An `onAfterAction` handler can rewrite a tool's result. Treat the returned payload as authoritative, not a fixed schema.
-- Plugins never inject plaintext secrets into results; the Redaction Layer runs on all error output (`SessionSecretTracker.redactAll`).
+- Plugins never inject plaintext secrets into error output; the redaction layer (`SessionSecretTracker.redactAll`) runs on all error strings.
 
 
 ## plugin-runtime
 
 # Plugin Runtime: Weavetab Plugin Architecture
 
-Weavetab features an extensible plugin architecture powered by `@weavetab/sdk`. Installed plugins can expose:
-1. **MCP Tools (`tools`)** — callable directly as MCP tools alongside core tools like `browser_snapshot`.
-2. **CLI Commands (`commands`)** — callable from the terminal via `weavetab plugin use <pkg> <command> [--flags]`.
-3. **Prompts (`prompts`) & Resources (`resources`)** — `/` **Prompts** (reusable prompt templates) and `@` **Resources** (live context URIs).
-4. **Agent Instructions (`instructions`)** — a strictly bounded (`<= 80` lines, `<= 3,200` chars) field in `weavetab.json` teaching AI agents how to use the plugin's tools, CLI commands, prompts, and resources without bloating context.
+Weavetab features an extensible plugin architecture powered by `@weavetab/sdk` (`v2.6.4`, locked 1:1 with `@weavetab/mcp`). Installed plugins can expose:
+1. **MCP Tools (`tools`)**: callable directly as MCP tools alongside core tools like `browser_snapshot`.
+2. **CLI Commands (`commands`)**: callable from the terminal via `weavetab plugin use <pkg> <command> [--flags]`.
+3. **Prompts (`prompts`) & Resources (`resources`)**: `/` Prompts (reusable prompt templates) and `@` Resources (live context URIs).
+4. **Agent Instructions (`instructions`)**: a strictly bounded (`<= 80` lines, `<= 3,200` chars) field in `weavetab.json` teaching AI agents how to use the plugin's tools, CLI commands, prompts, and resources without bloating context.
 
 ---
 
-## 1. Discovering, Running & Updating Plugins (MCP & CLI)
+## 1. Discovering, Managing & Running Plugins (MCP & CLI)
 
-Connected AI agents can inspect all installed plugins, their tools, CLI commands, prompts, resources, and operational instructions at any time. When coordinating custom plugin actions with page state, use `browser_snapshot` to capture or verify DOM nodes before and after plugin execution:
+Connected AI agents can inspect active plugins, their tools, CLI commands, prompts, resources, and operational instructions at any time. When coordinating custom plugin actions with page state, use `browser_snapshot` to capture or verify DOM state before and after plugin execution.
 
-- **MCP Resources**:
-  - Read `weavetab://plugins` for a JSON catalog of all installed plugins (tools, commands, `/prompts`, and `@resources`).
-  - Read `weavetab://plugins/<name>/instructions` to read a plugin's bounded operational instructions.
-- **CLI Execution (`weavetab plugin`)**:
+- **Built-In MCP Resources**:
+  - `weavetab://instructions`: aggregated bounded operational instructions for all active plugins.
+  - `weavetab://commands`: JSON index of all active plugin CLI commands.
+  - `weavetab://active-tab`: URL, title, and target ID of the active attached tab.
+- **MCP Plugin Manager CLI (`weavetab plugin <subcommand>`)**:
   ```bash
-  # Inspect a plugin's commands, tools, prompts, and resources
-  weavetab plugin use github
-
-  # Run a plugin CLI command
-  weavetab plugin use github repo-summary --repo Weavetab/Weavetab
-
-  # Read operational instructions and CLI flag schemas for an installed plugin
-  weavetab plugin use github instructions
-
-  # Interactively upgrade an installed plugin to a newer published version
-  weavetab plugin update github
+  weavetab plugin add <pkg|./local-path>      # Install from npm or local path (--official, --community, --yes)
+  weavetab plugin remove <pkg>                # Uninstall a plugin
+  weavetab plugin list                        # List installed plugins, status, commands, and tools
+  weavetab plugin info <pkg>                  # Inspect manifest, tools, commands, and permissions
+  weavetab plugin enable <pkg>                # Enable a disabled plugin (hot-loads into active MCP sessions)
+  weavetab plugin disable <pkg>               # Disable a plugin without uninstalling
+  weavetab plugin use <pkg> [cmd] [--flags]   # Run a plugin CLI command, MCP tool, or print instructions
+  weavetab plugin update <pkg>                # Upgrade an installed plugin to a newer published version
+  weavetab plugin instructions [pkg]          # Print operational instructions & CLI commands
+  weavetab plugin browse                      # Interactive terminal explorer to browse & install
+  weavetab plugin search [query]              # Search plugins across official registry & npm
+  weavetab plugin verify <pkg>                # Check trust tier, registry status, and instructions compliance
   ```
 
 ---
 
-## 2. Plugin Permission Model
+## 2. Manifest-Only Permission Model (`weavetab.json`)
 
-Every plugin declares what it can do in `weavetab.json`. The runtime enforces this at load time:
+Permissions are **manifest-only**: every capability must be declared statically in `weavetab.json`. The MCP loader ignores JS-exported permission objects so every tool call, hook, and proxy call is gated against the static manifest at load time.
 
 | Permission | What it gates |
 |---|---|
-| `tools.add: true` | Plugin can register new MCP tools (`defineTool`) |
-| `tools.override: ["browser_navigate"]` | Plugin can wrap/replace that built-in tool |
-| `tools.remove: ["browser_pdf"]` | Plugin can disable that built-in tool |
-| `commands.add: true` | Plugin can register CLI commands (`defineCommand` / `weavetab plugin use`) |
-| `prompts.add: true` | Plugin can register `/` Prompts (`definePrompt`) |
-| `resources.add: true` | Plugin can register `@` Resources (`defineResource`) |
-| `hooks.onBeforeAction: true` | Plugin can intercept all tool calls before execution |
-| `hooks.onAfterAction: true` | Plugin can inspect/transform all tool results |
+| `tools.add: true` | Register new MCP tools (`defineTool`) |
+| `tools.override: ["browser_navigate"]` | Wrap/replace listed built-in tools (`ctx.mcp.overrideTool`) |
+| `tools.remove: ["browser_pdf"]` | Disable listed built-in tools (`ctx.mcp.removeTool`) |
+| `commands.add: true` | Register CLI commands (`defineCommand` / `weavetab plugin use`) |
+| `prompts.add: true` | Register `/` Prompts (`definePrompt`) |
+| `resources.add: true` | Register `@` Resources (`defineResource`) |
+| `hooks.onBeforeAction: true` | Intercept tool calls before execution |
+| `hooks.onAfterAction: true` | Inspect or transform tool results |
+| `hooks.onDOMMutation: true` | Observe real-time DOM mutation / action deltas |
+| `hooks.onPageNavigate: true` | React when the active page navigates |
+| `extension.hud: true` | Send HUD state and plain-text panels via `PluginExtensionBridge` |
+| `extension.overlay: true` | Push viewport overlays and plain-text panels |
+| `extension.styles: true` | Inject temporary CSS via `injectStyles` / `injectCss` |
+| `extension.scripts: true` | Evaluate scripts (`injectScript`) or render raw HTML in `mountPanel` |
+| `desktop.apps: ["discord"]` | Target listed Electron desktop apps via `DesktopProxy` |
+| `storage` / `config` / `network` / `cdp` | Sandboxed storage, plugin config, network access, and CDP session access |
+| `filesystem.read` / `filesystem.write` | Scoped path arrays for local file access |
 
-Plugins that attempt to register tools, CLI commands, prompts, or resources without declaring the corresponding permission (`tools.add`, `commands.add`, `prompts.add`, `resources.add`) are blocked by both `@weavetab/mcp` at runtime and `@weavetab/sdk` during `weavetab build` / `weavetab preflight` / `weavetab publish`.
+Plugins attempting to register capabilities without matching permissions in `weavetab.json` are blocked by both `@weavetab/mcp` at runtime and `@weavetab/sdk` during `weavetab-sdk build`, `weavetab-sdk preflight`, and `weavetab-sdk publish`.
 
 ---
 
-## 3. Strict `instructions` Budget Enforcement
+## 3. Runtime Host Proxies & Sandboxed Storage
 
-To prevent third-party plugins from exploding an AI agent's context window, `@weavetab/sdk` enforces hard limits on `instructions` in `weavetab.json` during `weavetab build`, `weavetab validate`, `weavetab preflight`, `weavetab doctor`, and `weavetab publish`:
+Plugins interact with the browser, desktop apps, and local storage through four typed SDK boundaries:
+- **`TabProxy`**: `isAvailable()`, `url()`, `title()`, `evaluate(fn, ...args)`, `waitForSelector(selector, opts)`, `extract(selector, mode)`.
+- **`DesktopProxy`**: `isAvailable()`, `listApps()`, `getApp(name)`, `getTargets(portOrName)` (resolves either a numeric CDP port or an app name/alias).
+- **`PluginStorage`**: isolated to `~/.weavetab/plugins/<name>/` (`config.json`, `storage.json`, `data/`). Supports `get`, `set`, `delete`, `getJSON`, `setJSON`, `list`, `setWithExpiry`, `getWithExpiry`, `remember`, `clear`, and `pruneExpired()`.
+- **`PluginExtensionBridge`**: `send`, `setHudState`, `showThought`, `clearThought`, `injectStyles`/`injectCss`, `injectScript`, `mountPanel`, `clearPanel`, `hideOverlay`, `restoreOverlay`.
+
+---
+
+## 4. Developer SDK CLI (`weavetab-sdk`)
+
+When `@weavetab/mcp` is installed globally, use `weavetab-sdk` (or `npx @weavetab/sdk`) for plugin authoring and `weavetab plugin` for runtime management:
+
+```bash
+weavetab-sdk init [name] [--template <id>]  # Scaffold plugin (standard, visual, scraper, automation, override)
+weavetab-sdk build                          # Compile TypeScript, verify instructions budget, sync weavetab.json
+weavetab-sdk dev                            # Watch mode (tsc --watch) with automatic weavetab.json sync
+weavetab-sdk validate [--offline]           # Validate weavetab.json against schema
+weavetab-sdk preflight [dir]                # Audit manifest, permissions, entry path containment & budget
+weavetab-sdk publish [--dry-run]            # Run preflight gate, npm publish, and weavetab.dev registry sync
+npm run release                             # Scaffolded package script that runs weavetab-sdk publish
+```
+
+Additional helper commands: `weavetab-sdk templates`, `weavetab-sdk manifest` (`schema`), `weavetab-sdk doctor`, and `weavetab-sdk version`.
+
+---
+
+## 5. Strict `instructions` Budget Enforcement
+
+To prevent third-party plugins from overflowing an AI agent's context window, `@weavetab/sdk` enforces hard limits on `instructions` in `weavetab.json` during `weavetab-sdk build`, `weavetab-sdk validate`, `weavetab-sdk preflight`, `weavetab-sdk doctor`, and `weavetab-sdk publish`:
 - **Maximum Lines**: `80` lines
 - **Maximum Characters**: `3,200` characters (`~800` tokens)
 
-Any plugin exceeding these limits is rejected before it can be built or published to npm, and the MCP runtime also clamps `instructions` at load time as defense-in-depth.
+Any plugin exceeding these limits is rejected before it can be built or published, and the MCP runtime also clamps `instructions` at load time as defense-in-depth.
 
 ---
 
-## 4. Trust Tiers
+## 6. Trust Tiers
 
 | Tier | Badge | Condition |
 |---|---|---|
@@ -1576,7 +1711,7 @@ Any plugin exceeding these limits is rejected before it can be built or publishe
 
 # Weavetab Domain Profile: NETWORK-AND-PERF
 
-Generated for @weavetab/skills v2.6.3
+Generated for @weavetab/skills v2.6.4
 
 
 ## device-and-environment
@@ -1589,6 +1724,8 @@ Auditing mobile responsive layouts, testing geographic restrictions, and simulat
 
 ## 1. Device Presets & Viewport Simulation (`browser_viewport`)
 
+`action` (`"set"`, `"clear"`, `"list"`, `"preset"`) is optional and inferred automatically when omitted (passing `preset`/`devicePreset` infers `"preset"`, passing geometry or emulation options infers `"set"`). `preset` is an alias for `devicePreset`.
+
 List the available hardware presets, then apply one:
 
 ```json
@@ -1597,12 +1734,20 @@ List the available hardware presets, then apply one:
 
 ```json
 {
+  "preset": "iPhone 15 Pro"
+}
+```
+
+Or pass `action` and `devicePreset` explicitly:
+
+```json
+{
   "action": "preset",
   "devicePreset": "iPhone 15 Pro"
 }
 ```
 
-Or configure custom screen geometry directly with `action: "set"`:
+Or configure custom screen geometry directly (`action: "set"` can also be omitted):
 
 ```json
 {
@@ -1679,7 +1824,7 @@ Autonomous testing and debugging often require simulating backend error states (
 
 ## 1. Mocking API Responses (`enable`)
 
-`enable` requires a `pattern` (URL glob). Every matching response is fulfilled with your mock:
+`enable` requires a `pattern` (URL glob) at the top level or inside a `rules` array fallback. Every matching response is fulfilled with your mock:
 
 ```json
 {
@@ -1690,9 +1835,25 @@ Autonomous testing and debugging often require simulating backend error states (
 }
 ```
 
-- **`pattern`** — URL glob, e.g. `*api/users*`. `*` and `?` are treated as wildcards.
-- **`mockStatus`** — HTTP status to return (default `200`). Use `500`/`429`/`404` to simulate failures.
-- **`mockBody`** — response body string (default `{}`). Pass JSON as a string.
+Or pass a `rules` array (the first rule supplies `pattern`/`urlPattern`, `mockStatus`, and `mockBody` when omitted at top level):
+
+```json
+{
+  "action": "enable",
+  "rules": [
+    {
+      "urlPattern": "*/api/v1/billing*",
+      "mockStatus": 500,
+      "mockBody": "{\"error\": \"upstream_timeout\"}"
+    }
+  ]
+}
+```
+
+- **`pattern`**: URL glob, e.g. `*api/users*`. `*` and `?` are treated as wildcards.
+- **`mockStatus`**: HTTP status to return (default `200`). Use `500`/`429`/`404` to simulate failures.
+- **`mockBody`**: response body string (default `{}`). Pass JSON as a string.
+- **`rules`**: optional array of `{ pattern?, urlPattern?, mockStatus?, mockBody? }` fallback objects.
 
 Mocks are served from the extension when present, otherwise via CDP's Fetch domain (fallback mode).
 
@@ -1712,7 +1873,7 @@ Return the browser to live traffic when a test completes:
 
 ## 3. Network Telemetry (`get_telemetry`)
 
-`get_telemetry` starts a background capture (if not already running) and returns the recorded requests — including per-request protocol timing phases, TLS/SSL certificate details when the connection exposes them, and failure reasons:
+`get_telemetry` starts a background capture (if not already running) and returns the recorded requests, including per-request protocol timing phases, TLS/SSL certificate details when the connection exposes them, and failure reasons:
 
 ```json
 {
@@ -1832,12 +1993,12 @@ Always synchronize with deterministic browser conditions:
 
 # Weavetab Domain Profile: DOCUMENTS
 
-Generated for @weavetab/skills v2.6.3
+Generated for @weavetab/skills v2.6.4
 
 
 ## canvas-and-visual-capture
 
-# Visual Capture, Canvas Forensics & Design Extraction
+# Visual Capture & Canvas Forensics
 
 Beyond textual DOM manipulation, modern web applications contain dynamic HTML5 canvas renderings (charts, maps, WebGL games), and agents often need high-fidelity visual artifacts.
 
@@ -1863,7 +2024,7 @@ Or crop to a specific element by CSS selector, or to a pixel rectangle with `cli
 }
 ```
 
-Options: `format` (`png` default, or `jpeg`), `quality` (JPEG only), `fullPage`, `selector`, and `clip` (`{x, y, width, height}`).
+Options: `format` (`png` default, `base64` alias, or `jpeg`), `quality` (JPEG only), `fullPage`, `selector`, and `clip` (`{x, y, width, height}`).
 
 ---
 
@@ -1881,7 +2042,7 @@ Render the current page into a print-ready PDF file:
 }
 ```
 
-Options: `filename` (defaults to `capture_<timestamp>.pdf`), `landscape`, `scale` (default 1.0), `pageRanges` (e.g. `"1-5"`, empty for all), and `margin` — either a single number in inches or a `{top,bottom,left,right}` object (default 0.4).
+Options: `filename` (defaults to `capture_<timestamp>.pdf`), `landscape`, `scale` (default 1.0), `pageRanges` (e.g. `"1-5"`, empty for all), and `margin` (either a single number in inches or a `{top,bottom,left,right}` object, default 0.4).
 
 ---
 
@@ -1921,20 +2082,6 @@ For drawing or selecting a region, pass `"action": "draw"` with a `points` array
 }
 ```
 
----
-
-## 4. Design System Extraction (`browser_extract_design`)
-
-Reverse-engineer UI stylesheets, active CSS custom properties (variables), typography scales, and color palettes:
-
-```json
-{
-  "selector": ".antigravity-hud-panel"
-}
-```
-
-Returns structured JSON representing colors, font families, shadows, and spacing tokens.
-
 
 ## office-document-ingestion
 
@@ -1948,8 +2095,8 @@ Agents frequently need to parse structured spreadsheets or corporate documents d
 
 `browser_office({ action: "read" })` accepts exactly one source:
 
-- **`url`** — fetch a document URL in-browser using the active session cookies. Ideal for authenticated downloads, SharePoint links, and Google Drive exports. The format is auto-detected from the URL path or MIME type (and magic bytes as a fallback).
-- **`file`** — parse a file already present in the local downloads directory. Pass a **bare filename** only (e.g. `"report.xlsx"`); path separators are rejected.
+- **`url`**: fetch a document URL in-browser using the active session cookies. Ideal for authenticated downloads, SharePoint links, and Google Drive exports. The format is auto-detected from the URL path or MIME type (and magic bytes as a fallback).
+- **`file`**: parse a file already present in the local downloads directory. Pass a **bare filename** only (e.g. `"report.xlsx"`); path separators are rejected.
 
 `max_rows` (default 500) caps Excel/CSV rows; `max_chars` (default 50000) caps PDF/Word text.
 
@@ -2012,7 +2159,7 @@ Word and PDF extraction return text in `content` (truncated by `max_chars`). PDF
 
 ### Operational Notes:
 - PDF/Word parsing relies on local binary dependencies (e.g. poppler); if unavailable the call returns `success: false` with an explanatory `error`.
-- If the URL resolves to an HTML login page rather than a document, `type` is `"html"` and `success` is `false` — the link is likely gated.
+- If the URL resolves to an HTML login page rather than a document, `type` is `"html"` and `success` is `false` (the link is likely gated).
 - Never point `browser_scrape` or `browser_map` at binary documents; they cannot read inside Excel, Word, or PDF files.
 
 
@@ -2022,14 +2169,14 @@ Word and PDF extraction return text in `content` (truncated by `max_chars`). PDF
 
 # Weavetab Domain Profile: DEVELOPER
 
-Generated for @weavetab/skills v2.6.3
+Generated for @weavetab/skills v2.6.4
 
 
 ## github-forensics
 
 # GitHub Forensics & Repository Architecture Inspection
 
-Navigating GitHub repositories via web browsing burns massive token budgets loading HTML chrome, comment threads, and diff trees. The official `@weavetab/plugin-github` plugin provides a dedicated `github` tool that talks to the GitHub REST API and raw content endpoints directly — no browser DOM, no cloning.
+Navigating GitHub repositories via web browsing burns massive token budgets loading HTML chrome, comment threads, and diff trees. The official `@weavetab/plugin-github` plugin provides a dedicated `github` tool that talks to the GitHub REST API and raw content endpoints directly with no browser DOM and no cloning.
 
 Responses are cached on disk (`~/.weavetab-system/github_cache`) and subject to GitHub's API rate limits.
 

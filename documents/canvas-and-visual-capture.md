@@ -6,19 +6,17 @@ triggers:
   - "capture viewport"
   - "export pdf"
   - "canvas inspection"
-  - "extract design tokens"
 tools:
   - "browser_screenshot"
   - "browser_viewport"
   - "browser_canvas"
   - "browser_pdf"
-  - "browser_extract_design"
   - "browser_map"
   - "browser_click"
-weavetab: ">=2.6.3"
+weavetab: ">=2.6.4"
 ---
 
-# Visual Capture, Canvas Forensics & Design Extraction
+# Visual Capture & Canvas Forensics
 
 Beyond textual DOM manipulation, modern web applications contain dynamic HTML5 canvas renderings (charts, maps, WebGL games), and agents often need high-fidelity visual artifacts.
 
@@ -44,7 +42,7 @@ Or crop to a specific element by CSS selector, or to a pixel rectangle with `cli
 }
 ```
 
-Options: `format` (`png` default, or `jpeg`), `quality` (JPEG only), `fullPage`, `selector`, and `clip` (`{x, y, width, height}`).
+Options: `format` (`png` default, `base64` alias, or `jpeg`), `quality` (JPEG only), `fullPage`, `selector`, and `clip` (`{x, y, width, height}`).
 
 ---
 
@@ -62,7 +60,7 @@ Render the current page into a print-ready PDF file:
 }
 ```
 
-Options: `filename` (defaults to `capture_<timestamp>.pdf`), `landscape`, `scale` (default 1.0), `pageRanges` (e.g. `"1-5"`, empty for all), and `margin` — either a single number in inches or a `{top,bottom,left,right}` object (default 0.4).
+Options: `filename` (defaults to `capture_<timestamp>.pdf`), `landscape`, `scale` (default 1.0), `pageRanges` (e.g. `"1-5"`, empty for all), and `margin` (either a single number in inches or a `{top,bottom,left,right}` object, default 0.4).
 
 ---
 
@@ -101,17 +99,3 @@ For drawing or selecting a region, pass `"action": "draw"` with a `points` array
   "points": [ { "x": 40, "y": 10 }, { "x": 200, "y": 120 } ]
 }
 ```
-
----
-
-## 4. Design System Extraction (`browser_extract_design`)
-
-Reverse-engineer UI stylesheets, active CSS custom properties (variables), typography scales, and color palettes:
-
-```json
-{
-  "selector": ".antigravity-hud-panel"
-}
-```
-
-Returns structured JSON representing colors, font families, shadows, and spacing tokens.
