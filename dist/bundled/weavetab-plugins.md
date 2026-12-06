@@ -1,6 +1,6 @@
 # Weavetab Domain Profile: PLUGINS
 
-Generated for @weavetab/skills v2.6.4
+Generated for @weavetab/skills v2.6.5
 
 
 ## hooks-and-overrides
@@ -60,7 +60,7 @@ Tool handlers, command handlers, and lifecycle callbacks interact with the host 
 
 # Plugin Runtime: Weavetab Plugin Architecture
 
-Weavetab features an extensible plugin architecture powered by `@weavetab/sdk` (`v2.6.4`, locked 1:1 with `@weavetab/mcp`). Installed plugins can expose:
+Weavetab features an extensible plugin architecture powered by `@weavetab/sdk` (`v2.6.5`, locked 1:1 with `@weavetab/mcp`). Installed plugins can expose:
 1. **MCP Tools (`tools`)**: callable directly as MCP tools alongside core tools like `browser_snapshot`.
 2. **CLI Commands (`commands`)**: callable from the terminal via `weavetab plugin use <pkg> <command> [--flags]`.
 3. **Prompts (`prompts`) & Resources (`resources`)**: `/` Prompts (reusable prompt templates) and `@` Resources (live context URIs).

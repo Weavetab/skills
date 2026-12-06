@@ -1,6 +1,6 @@
 # Weavetab Domain Profile: BROWSER
 
-Generated for @weavetab/skills v2.6.4
+Generated for @weavetab/skills v2.6.5
 
 
 ## dom-strategy

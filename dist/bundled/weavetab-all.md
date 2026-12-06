@@ -1,4 +1,4 @@
-# Weavetab Complete Enterprise Agent Suite (v2.6.4)
+# Weavetab Complete Enterprise Agent Suite (v2.6.5)
 
 
 
@@ -8,7 +8,7 @@
 
 # Weavetab Domain Profile: BROWSER
 
-Generated for @weavetab/skills v2.6.4
+Generated for @weavetab/skills v2.6.5
 
 
 ## dom-strategy
@@ -581,7 +581,7 @@ The auto-heal routine re-establishes CDP protocol sessions, reconnects event lis
 
 # Weavetab Domain Profile: DESKTOP
 
-Generated for @weavetab/skills v2.6.4
+Generated for @weavetab/skills v2.6.5
 
 
 ## desktop-targeting
@@ -763,7 +763,7 @@ Once launched with `--remote-debugging-port`, `browser_detect` immediately refle
 
 # Weavetab Domain Profile: MEMORY
 
-Generated for @weavetab/skills v2.6.4
+Generated for @weavetab/skills v2.6.5
 
 
 ## selector-memory-system
@@ -1154,7 +1154,7 @@ Total agent turns for a known site: **3 tool calls** vs. potentially 12+ with fu
 
 # Weavetab Domain Profile: RESILIENCE
 
-Generated for @weavetab/skills v2.6.4
+Generated for @weavetab/skills v2.6.5
 
 
 ## loop-breaker
@@ -1404,7 +1404,7 @@ Either way:
 
 # Weavetab Domain Profile: SECURITY
 
-Generated for @weavetab/skills v2.6.4
+Generated for @weavetab/skills v2.6.5
 
 
 ## rbac-and-policies
@@ -1536,7 +1536,7 @@ When `browser_type_secret` executes:
 
 # Weavetab Domain Profile: PLUGINS
 
-Generated for @weavetab/skills v2.6.4
+Generated for @weavetab/skills v2.6.5
 
 
 ## hooks-and-overrides
@@ -1596,7 +1596,7 @@ Tool handlers, command handlers, and lifecycle callbacks interact with the host 
 
 # Plugin Runtime: Weavetab Plugin Architecture
 
-Weavetab features an extensible plugin architecture powered by `@weavetab/sdk` (`v2.6.4`, locked 1:1 with `@weavetab/mcp`). Installed plugins can expose:
+Weavetab features an extensible plugin architecture powered by `@weavetab/sdk` (`v2.6.5`, locked 1:1 with `@weavetab/mcp`). Installed plugins can expose:
 1. **MCP Tools (`tools`)**: callable directly as MCP tools alongside core tools like `browser_snapshot`.
 2. **CLI Commands (`commands`)**: callable from the terminal via `weavetab plugin use <pkg> <command> [--flags]`.
 3. **Prompts (`prompts`) & Resources (`resources`)**: `/` Prompts (reusable prompt templates) and `@` Resources (live context URIs).
@@ -1711,7 +1711,7 @@ Any plugin exceeding these limits is rejected before it can be built or publishe
 
 # Weavetab Domain Profile: NETWORK-AND-PERF
 
-Generated for @weavetab/skills v2.6.4
+Generated for @weavetab/skills v2.6.5
 
 
 ## device-and-environment
@@ -1993,7 +1993,7 @@ Always synchronize with deterministic browser conditions:
 
 # Weavetab Domain Profile: DOCUMENTS
 
-Generated for @weavetab/skills v2.6.4
+Generated for @weavetab/skills v2.6.5
 
 
 ## canvas-and-visual-capture
@@ -2169,7 +2169,7 @@ Word and PDF extraction return text in `content` (truncated by `max_chars`). PDF
 
 # Weavetab Domain Profile: DEVELOPER
 
-Generated for @weavetab/skills v2.6.4
+Generated for @weavetab/skills v2.6.5
 
 
 ## github-forensics
