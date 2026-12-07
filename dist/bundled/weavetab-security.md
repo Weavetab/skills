@@ -1,6 +1,6 @@
 # Weavetab Domain Profile: SECURITY
 
-Generated for @weavetab/skills v2.6.5
+Generated for @weavetab/skills v2.6.6
 
 
 ## rbac-and-policies
